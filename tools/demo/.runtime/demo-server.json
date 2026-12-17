@@ -1,0 +1,12 @@
+﻿{
+    "projectId":  "THE-SPACE-GALLERY",
+    "projectName":  "The Space",
+    "pid":  10864,
+    "runtime":  "Python 3.13.7",
+    "host":  "127.0.0.1",
+    "port":  8765,
+    "documentRoot":  "C:\\Dev Projects\\SpaceGallary\\FrontEnd",
+    "url":  "http://127.0.0.1:8765/index.html",
+    "adminUrl":  "http://127.0.0.1:8765/backend/adminsetting.html",
+    "startedAt":  "2026-12-14T09:44:02.4486790+07:00"
+}

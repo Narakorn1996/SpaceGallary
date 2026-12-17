@@ -3,15 +3,16 @@
 - **Project ID**: `THE-SPACE-GALLERY` (`The Space`)
 - **Last Updated**: `2026-12-17`
 - **Local Apache** — The application root calls `Home::index()` directly. Verified HTTP 200 with zero redirects at `http://php8.local/SpaceGallary/public/` and `http://localhost:8080/`.
-- **CI4 source migration** — 36 pages and three component templates now live under `app/Views/`. Assets live in `public/assets/`. Composer sync removed. Static demo and UAT exports are separate from the application.
+- **CI4 phases 1-4** — 36 pages use module controllers, shared layouts, extensionless routes and CI4 URL helpers. Legacy HTML links redirect. Chrome Guest verified artist and journal detail navigation on php8.local. [Work log](work-logs/2026-12-17-ci4-phases-1-4.md).
+- **Repository hygiene** — Runtime sessions, logs and cache files are excluded from tracking. Earlier commit `aee22a9` still contains copies. Invalidate any affected active sessions.
 - **SG-PROD-01** — [CI4 foundation](CI4-SETUP.md) implemented. Docker PHP 8.3.32 HTTP smoke tests passed for 22 storefront pages (including protected demo settings), 14 protected backend pages, assets, CSRF, login and logout. Visual checks and production deployment are pending. Single administrator only. MySQL migration, RBAC and server-side media remain open.
-- **Audit & Verification Method**: Static inspection + Local HTTP Preview (`Chrome DevTools` on `C:\Dev Projects\SpaceGallary`)
+- **Earlier audit method**: Static inspection + Local HTTP Preview (`Chrome DevTools` on `C:\Dev Projects\SpaceGallary`)
 
 ---
 
 ## 1. Current Application Status & Milestone
 
-- **Active Prototype Phase**: `Prototype Development` (`C:\Dev Projects\SpaceGallary`; CodeIgniter 4 migration, MySQL, server-side media storage & auth deferred to **Future Phase** after v1 scope approval)
+- **Historical prototype phase**: `Prototype Development` (`C:\Dev Projects\SpaceGallary`; CodeIgniter 4 migration, MySQL, server-side media storage & auth deferred to **Future Phase** after v1 scope approval)
 - **Active Milestone**: **FrontEnd Milestone 02 — USD Pricing & Payment Interface Enhancement** (`SG-PAY-01` – `SG-PAY-04`)
 - **Milestone 02 Status**: `COMPLETED WITH KNOWN LIMITATIONS`
 - **Acceptance Level**: `Development UI Prototype`

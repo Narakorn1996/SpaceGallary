@@ -34,9 +34,8 @@ The session filter protects all 14 backend pages and demo settings. Login and lo
 
 ## Source layout
 
-The application root, `frontend/index.html` and `index.html` call `Home::index()` directly and render `app/Views/storefront/index.php`. The homepage uses the CI4 base URL for relative assets and links. Static exports use `./` for the base.
-
-- `app/Config/SitePages.php` lists allowed pages. `app/Config/Routes.php` maps existing HTML URLs to the controller. Auto-routing stays off.
-- Edit `app/Views/storefront/`, `app/Views/backend/`, `app/Views/components/` and `public/assets/` directly. These are versioned sources. Composer never regenerates them. The optional static demo and UAT exporters reject dynamic PHP except the known logout include, which is omitted from static output.
-- Login, logout, controllers and filters live directly in `app/`. Legacy directories, the prototype PHP API and the placeholder Shopify client are excluded from the web root.
-- Browser data is origin-specific. A different host or port starts with separate localStorage and IndexedDB data. No existing customer or demo data is migrated automatically.
+- The application root calls `Frontend\Home::index()` directly and renders `app/Views/frontend/home/index.php`. Routes are grouped in `app/Config/Routes.php`. Auto-routing is disabled. The backend group requires the admin session except for login.
+- Edit module views and shared layouts under `app/Views/frontend/` or `app/Views/backend/`. Use `site_url()` for pages and `base_url()` for assets. JavaScript uses the root and page key supplied by the layouts.
+- Register pages in the controller and route group. Update `app/Config/SitePages.php` for legacy redirects and demo exports. Use the same template and page key as the controller.
+- Run `.\CI4.bat export` or `php tools/ci4/export.php` to render a static preview. Demo launchers also run this step. PHP 8.2+ with CI4 dependencies or the local PHP 8.3 Docker image is required. Static previews retain HTML filenames and omit authentication. Keep them restricted to local use.
+- Browser storage is origin-specific. MySQL migration is pending.

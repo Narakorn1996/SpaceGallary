@@ -22,8 +22,8 @@ The active PHP entry point is `public/index.php`. Follow [CI4 setup](docs/CI4-SE
 
 ## Directory Structure
 
-- `app/Views/storefront/` and `app/Views/backend/` contain the editable PHP page sources.
-- `app/Views/components/` holds shared templates. Login and logout are in `app/Views/`.
+- `app/Views/frontend/` and `app/Views/backend/` contain the editable PHP page sources.
+- Each section has a `layouts/` folder. Login and logout are in `app/Views/backend/auth/`.
 - `app/Controllers/`, `app/Filters/` and `app/Config/` handle HTTP requests, access and routes.
 - `public/` is the only web root. Use `public/assets/` for storefront assets and `public/assets/admin/` for admin assets.
 - `tools/prototype/` preserves the inactive PHP customer endpoint, Shopify client and old stylesheet outside the web root.
@@ -31,19 +31,20 @@ The active PHP entry point is `public/index.php`. Follow [CI4 setup](docs/CI4-SE
 
 ## Main Application Pages
 
-### Storefront URLs
-- `index.html` — Main landing page
-- `spaces.html`, `sansai.html` — Spaces overview and San Sai Art Space microsite
-- `shop.html`, `checkout.html` — Artwork shop and checkout flow
-- `wine.html`, `wine-detail.html` — Wine cellar portfolio and details
-- `events.html`, `exhibition-detail.html`, `journal.html` — Events, exhibitions, and editorial journal
-- `book-visit.html`, `book-event.html`, `enquiry.html`, `register-interest.html`, `contact.html` — Booking and enquiry forms
-- `privacy-pdpa.html`, `terms-of-sale.html`, `shipping-returns.html` — Legal, PDPA, and shipping policies
+### Storefront URLs relative to the application root
+- `/` — Main landing page
+- `spaces`, `sansai` — Spaces overview and San Sai Art Space microsite
+- `shop`, `checkout` — Artwork shop and checkout flow
+- `wine`, `wine-detail` — Wine cellar portfolio and details
+- `events`, `exhibition-detail`, `journal` — Events, exhibitions, and editorial journal
+- `book-visit`, `book-event`, `enquiry`, `register-interest`, `contact` — Booking and enquiry forms
+- `privacy-pdpa`, `terms-of-sale`, `shipping-returns` — Legal, PDPA, and shipping policies
+- `artists`, `artists/{slug}`, `journal/{slug}` — Directory and details
 
-### Back Office URLs under `/backend/`
-- `dashboard.html` — Admin overview dashboard
-- `manage-arts.html` — Artworks inventory UI (reads `public/assets/js/data.js`)
-- `manage-customers.html` — Customers, orders, and newsletter subscribers UI
+### Back Office URLs
+- `/backend` — Admin overview dashboard
+- `/backend/artworks` — Artworks inventory UI (reads `public/assets/js/data.js`)
+- `/backend/customers` — Customers, orders, and newsletter subscribers UI
 
 ---
 

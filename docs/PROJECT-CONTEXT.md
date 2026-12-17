@@ -2,7 +2,7 @@
 
 ## CI4 foundation — 2026-12-17
 
-The root now contains CodeIgniter 4.7.7. Use [CI4 setup](CI4-SETUP.md) for current routing, directly maintained views and public assets and authentication. The original prototype inventory and verification notes below describe the earlier static environment. Persistence still uses browser storage.
+Controllers are grouped under `app/Controllers/Frontend/` and `app/Controllers/Backend/`. Views use the corresponding lowercase directories. The root now contains CodeIgniter 4.7.7. Use [CI4 setup](CI4-SETUP.md) for current routing, directly maintained views and public assets and authentication. The original prototype inventory and verification notes below describe the earlier static environment. Persistence still uses browser storage.
 
 > **Scope & Verification Note**: All facts in this document are derived from read-only inspection of files inside `C:\Dev Projects\SpaceGallary`. Runtime execution, database connectivity, and Shopify API transactions are **Not Verified**.
 
@@ -12,7 +12,7 @@ The root now contains CodeIgniter 4.7.7. Use [CI4 setup](CI4-SETUP.md) for curre
 
 - **Project ID**: `THE-SPACE-GALLERY`
 - **Project Name**: `The Space`
-- **Workspace Root**: `C:\Dev Projects\SpaceGallary`
+- **Workspace Root**: `D:\docker\projects\php83\SpaceGallary`
 - **Brand Tagline**: `A CULTURAL NETWORK · CHIANG MAI` (`Art · Wine · Policy · Way of Life · Health`)
 - **Primary Venue**: Space No. 01: San Sai Art Space, Chiang Mai, Thailand
 - **Featured Artist (Observed in Source)**: Narongchai Pratummat (นรงค์ชัย ประทุมมาตย์)

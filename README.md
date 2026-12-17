@@ -2,6 +2,8 @@
 
 ## CodeIgniter 4
 
+**รับช่วงงานต่อ** — [แผนพัฒนา CI4 ทั้ง 9 Phase และเกณฑ์ตรวจรับ](docs/CI4-DEVELOPMENT-ROADMAP.md)
+
 The active PHP entry point is `public/index.php`. Follow [CI4 setup](docs/CI4-SETUP.md) for Docker, Composer, Back Office credentials and HTTP tests. Edit the CI4 views and public assets directly. The separate demo exports static copies.
 
 ## Project Overview

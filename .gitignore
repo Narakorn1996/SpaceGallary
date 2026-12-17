@@ -1,0 +1,44 @@
+# Environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+/BackEnd/config.php
+
+# Dependencies and generated files
+node_modules/
+__pycache__/
+*.pyc
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+/tools/demo/.runtime/
+
+# Database dumps
+*.dump
+*.sql.gz
+/backups/
+/database-dumps/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Local project documents
+/All Document/
+
+# Legacy reference-only source
+/FrontEnd/first Version/
+/BackEnd/FirstVersion/
+
+# Local visual acceptance review packages
+/Review/
+/Release/
+
+# CI4 dependencies and runtime
+/vendor/
+/writable/*/*
+!/writable/*/index.html

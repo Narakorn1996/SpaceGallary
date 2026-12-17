@@ -39,6 +39,5 @@ Thumbs.db
 /Release/
 
 # CI4 dependencies and runtime
-/vendor/
 /writable/*/*
 !/writable/*/index.html

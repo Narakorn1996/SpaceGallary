@@ -1,0 +1,31 @@
+<?= $this->extend('frontend/layouts/main') ?>
+<?= $this->section('head') ?>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spaces — The Space</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans+Thai:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="<?= base_url('assets/css/style.css') ?>">
+<?= $this->endSection() ?>
+
+<?= $this->section('content') ?>
+<section class="page on" id="spaces">
+<div class="wrap">
+ <div class="eyebrow" id="cms-spaces-eyebrow">The network</div><h2 id="cms-spaces-title">Spaces</h2>
+ <p class="lead" id="cms-spaces-lead">Each Space is a physical place with its own microsite, programme and shop, connected by shared journal, events and membership.</p><br><br>
+ <div id="spaceList"></div>
+</div>
+</section>
+
+
+<?= $this->include('frontend/layouts/cart') ?>
+<?= $this->include('frontend/layouts/footer') ?>
+
+<!-- toast -->
+<div class="toast" id="toast"></div>
+
+
+<script src="<?= base_url('assets/js/data.js') ?>"></script>
+<script src="<?= base_url('assets/js/main.js') ?>"></script>
+<script>
+// Rendered dynamically by window.THE_SPACE_CMS_SERVICE.applyCmsAndSpacesToPage()
+</script>
+<?= $this->endSection() ?>

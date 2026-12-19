@@ -24,7 +24,7 @@
 | **Milestone 16** | `SG-MEDIA-01` | Customer Management & Central Media Library | Prototype vs Production Review | OneDrive / Graph API = Future Integration |
 | **Milestone 17** | `SG-NFC-01` | Artwork Authentication & Secure NFC Sticker Integration | Pending Technical & Business Decision | No Mock/Fake NFC Verification |
 
-> **CodeIgniter 4 Migration**: เริ่มดำเนินการหลัง Client Acceptance และ Prototype Freeze เท่านั้น (`NOT STARTED`).
+> **CodeIgniter 4 Migration**: เริ่มดำเนินการหลัง Client Acceptance และ Prototype Freeze เท่านั้น (`NOT STARTED`) โดยทุกตารางและบริการใน Phase 05–09 ต้องปฏิบัติตาม [`docs/DATABASE-AUDIT-STANDARD.md`](DATABASE-AUDIT-STANDARD.md) อย่างเคร่งครัด
 
 ---
 

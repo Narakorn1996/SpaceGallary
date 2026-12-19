@@ -10,7 +10,17 @@
 <section class="page on" id="journal">
 <div class="wrap">
  <div class="eyebrow">Journal</div><h2>Art and way of life</h2>
- <div class="filters" id="jF"></div><div class="g3" id="jList"></div></div>
+ <div class="filters" id="jF"></div><div class="g3" id="jList">
+  <?php if (! empty($dbArticles)): ?>
+    <?php foreach ($dbArticles as $art): ?>
+      <article style="background:var(--white);border:1px solid #d9d0bf;padding:20px;">
+        <div class="eyebrow"><?= esc(ucfirst(str_replace('_', ' ', (string) ($art['pillar'] ?? 'art')))) ?></div>
+        <h3><a href="<?= site_url('journal/' . rawurlencode((string) $art['slug'])) ?>" style="text-decoration:none;color:inherit;"><?= esc((string) $art['title_en']) ?></a></h3>
+        <?php if (! empty($art['excerpt_en'])): ?><p><?= esc((string) $art['excerpt_en']) ?></p><?php endif; ?>
+      </article>
+    <?php endforeach; ?>
+  <?php endif; ?>
+ </div></div>
 </section>
 <section class="page" id="post">
 <div class="wrap post" id="postBody"></div>

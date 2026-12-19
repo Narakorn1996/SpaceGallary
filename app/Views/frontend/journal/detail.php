@@ -16,7 +16,19 @@
 <?= $this->section('content') ?>
 <section class="page on" id="journal-detail-page">
   <div class="wrap journal-detail-wrap" id="journal-detail-root">
-    <p class="note">Loading article...</p>
+    <?php if (! empty($dbArticle)): ?>
+      <div class="eyebrow"><?= esc(ucfirst(str_replace('_', ' ', (string) ($dbArticle['pillar'] ?? 'art')))) ?></div>
+      <h1><?= esc((string) $dbArticle['title_en']) ?></h1>
+      <?php if (! empty($dbArticle['cover_media_uid'])): ?>
+        <img src="<?= site_url('media/' . rawurlencode((string) $dbArticle['cover_media_uid'])) ?>" alt="<?= esc((string) $dbArticle['title_en']) ?>" style="max-width:100%;margin:16px 0;">
+      <?php endif; ?>
+      <?php if (! empty($dbArticle['content_en'])): ?>
+        <div class="journal-body"><?= nl2br(esc((string) $dbArticle['content_en'])) ?></div>
+      <?php endif; ?>
+      <p style="margin-top:24px;"><a href="<?= site_url('journal') ?>" class="btn ghost">← Back to Journal</a></p>
+    <?php else: ?>
+      <p class="note">Loading article...</p>
+    <?php endif; ?>
   </div>
 </section>
 

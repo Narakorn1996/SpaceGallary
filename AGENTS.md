@@ -4,17 +4,17 @@
 
 - **Project ID**: `THE-SPACE-GALLERY`
 - **Project Name**: `The Space`
-- **Expected Workspace Root**: `D:\docker\projects\php83\SpaceGallary`
+- **Expected Workspace Root**: `C:\Dev Projects\SpaceGallary-Production-CI4`
 - **Git Repository**: Initialized locally (verify current Git repository root, active branch, `HEAD`, and working tree dynamically before starting work).
 
 ### Mandatory Pre-Work Verification
 
 Before performing any analysis, file edit, or command execution, every AI agent MUST verify:
 
-1. **Workspace Root & Working Directory**: Confirm the active working directory is `D:\docker\projects\php83\SpaceGallary`. If it does not match, **stop immediately** and report the mismatch.
+1. **Workspace Root & Working Directory**: Confirm the active working directory is `C:\Dev Projects\SpaceGallary-Production-CI4`. If it does not match, **stop immediately** and report the mismatch.
 2. **Project ID Match**: Confirm the task belongs to `THE-SPACE-GALLERY` (`The Space`).
-3. **Git Status Verification**: Verify dynamically from live Git state that `git rev-parse --show-toplevel` matches `D:\docker\projects\php83\SpaceGallary`, and confirm the active branch, current `HEAD`, and working tree status before making changes.
-4. **Workspace Isolation**: Do NOT access, read, or reference source code, AI rules, or conversation context from any other project outside `D:\docker\projects\php83\SpaceGallary`.
+3. **Git Status Verification**: Verify dynamically from live Git state that `git rev-parse --show-toplevel` matches `C:\Dev Projects\SpaceGallary-Production-CI4`, and confirm the active branch, current `HEAD`, and working tree status before making changes.
+4. **Workspace Isolation**: Do NOT access, read, or reference source code, AI rules, or conversation context from any other project outside `C:\Dev Projects\SpaceGallary-Production-CI4`.
 5. **Path Convention**: Use workspace-relative paths (e.g., `app/Views/frontend/home/index.php`, `app/Controllers/Backend/Auth.php`) as the primary reference format.
 
 ---

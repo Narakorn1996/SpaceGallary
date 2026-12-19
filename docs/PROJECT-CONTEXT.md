@@ -12,7 +12,7 @@ Controllers are grouped under `app/Controllers/Frontend/` and `app/Controllers/B
 
 - **Project ID**: `THE-SPACE-GALLERY`
 - **Project Name**: `The Space`
-- **Workspace Root**: `D:\docker\projects\php83\SpaceGallary`
+- **Workspace Root**: `C:\Dev Projects\SpaceGallary-Production-CI4`
 - **Brand Tagline**: `A CULTURAL NETWORK · CHIANG MAI` (`Art · Wine · Policy · Way of Life · Health`)
 - **Primary Venue**: Space No. 01: San Sai Art Space, Chiang Mai, Thailand
 - **Featured Artist (Observed in Source)**: Narongchai Pratummat (นรงค์ชัย ประทุมมาตย์)
@@ -164,8 +164,9 @@ All files in `FrontEnd/first Version/` and `BackEnd/FirstVersion/` are **Referen
   2. `.ai-rules.md`
   3. `docs/PROJECT-CONTEXT.md` (this file)
   4. `docs/PROJECT-STATUS.md`
-  5. `README.md`
-  6. `All Document/ภาพรวมเมนูต่าง ๆในปัจจุบัน.docx` (business menu reference; binary `.docx`, contents **Pending Confirmation**)
+  5. `docs/DATABASE-AUDIT-STANDARD.md` (Mandatory Database Audit & Data Accountability Standard)
+  6. `README.md`
+  7. `All Document/ภาพรวมเมนูต่าง ๆในปัจจุบัน.docx` (business menu reference; binary `.docx`, contents **Pending Confirmation**)
 
 ---
 

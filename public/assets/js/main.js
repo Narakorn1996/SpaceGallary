@@ -228,8 +228,12 @@ function validateAndNormalizeSettings(raw, options) {
       settings: cloneDef()
     };
   }
-  const wineEnabled = raw.wineEnabled === true;
-  const wineEventsEnabled = wineEnabled && raw.wineEventsEnabled === true;
+  const isCi4Runtime = typeof document !== 'undefined'
+    && document.documentElement
+    && document.documentElement.dataset
+    && document.documentElement.dataset.mode === 'ci4';
+  const wineEnabled = isCi4Runtime ? false : (raw.wineEnabled === true);
+  const wineEventsEnabled = isCi4Runtime ? false : (wineEnabled && raw.wineEventsEnabled === true);
   const wineAgeGateEnabled = wineEnabled ? true : (raw.wineAgeGateEnabled !== false);
   const updatedAt = typeof raw.updatedAt === 'string' && raw.updatedAt ? raw.updatedAt : null;
   const configVersion = Number.isInteger(raw.configVersion) && raw.configVersion > 0 ? raw.configVersion : 1;
@@ -1528,7 +1532,12 @@ function initMobileNav() {
 
   const head = document.createElement('div');
   head.className = 'mobile-nav-head';
-  head.innerHTML = `<img class="site-logo site-logo-drawer" src="assets/brand/mainlogo-web.png" alt="The Collected Space — Art and Way of Life">`;
+  const headerLogoSrc = document.querySelector('header .site-logo')?.getAttribute('src') || 'assets/brand/mainlogo-web.png';
+  const drawerLogo = document.createElement('img');
+  drawerLogo.className = 'site-logo site-logo-drawer';
+  drawerLogo.src = headerLogoSrc;
+  drawerLogo.alt = 'The Collected Space — Art and Way of Life';
+  head.appendChild(drawerLogo);
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
   closeBtn.id = 'mobile-nav-close';
@@ -7258,21 +7267,12 @@ document.addEventListener('click', async function handleFooterNewsletterClick(e)
     for (const m of sectionTextMap) {
       const sec = getPublishedSection(m.key);
       if (!sec) continue;
-      if (m.eye) {
-        const el = document.getElementById(m.eye);
-        if (el && sec.eyebrow) el.textContent = sec.eyebrow;
-      }
-      if (m.title) {
-        const el = document.getElementById(m.title);
-        if (el && sec.title) el.textContent = sec.title;
-      }
-      if (m.body) {
-        const el = document.getElementById(m.body);
-        if (el && sec.body) el.textContent = sec.body;
-      }
+      if (m.eye) { const el = document.getElementById(m.eye); if (el && el.dataset.dbAuthoritative !== '1' && sec.eyebrow) el.textContent = sec.eyebrow; }
+      if (m.title) { const el = document.getElementById(m.title); if (el && el.dataset.dbAuthoritative !== '1' && sec.title) el.textContent = sec.title; }
+      if (m.body) { const el = document.getElementById(m.body); if (el && el.dataset.dbAuthoritative !== '1' && sec.body) el.textContent = sec.body; }
       if (m.img && sec.heroMediaId && window.THE_SPACE_MEDIA_DB) {
         const el = document.getElementById(m.img);
-        if (el) {
+        if (el && el.dataset.dbAuthoritative !== '1') {
           const url = await window.THE_SPACE_MEDIA_DB.getMediaBlobUrl(sec.heroMediaId);
           if (url) el.style.backgroundImage = `url("${url}")`;
         }
@@ -7307,9 +7307,9 @@ document.addEventListener('click', async function handleFooterNewsletterClick(e)
       if (cLine && sansai.lineHandle) cLine.textContent = sansai.lineHandle;
     }
 
-    // 3. Spaces Directory Hydration (spaces)
+    // 3. Spaces Directory Hydration (spaces) — skip when server-rendered from MariaDB
     const spaceListEl = document.getElementById('spaceList');
-    if (spaceListEl) {
+    if (spaceListEl && spaceListEl.dataset.dbAuthoritative !== '1') {
       const pubSpaces = getSpaces({ includeDrafts: false });
       const resolvedUrls = new Map();
       if (window.THE_SPACE_MEDIA_DB) {

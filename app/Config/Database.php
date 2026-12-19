@@ -26,22 +26,22 @@ class Database extends Config
      */
     public array $default = [
         'DSN'          => '',
-        'hostname'     => 'localhost',
+        'hostname'     => '127.0.0.1',
         'username'     => '',
         'password'     => '',
-        'database'     => '',
+        'database'     => 'space_gallery_dev',
         'DBDriver'     => 'MySQLi',
         'DBPrefix'     => '',
         'pConnect'     => false,
         'DBDebug'      => true,
         'charset'      => 'utf8mb4',
-        'DBCollat'     => 'utf8mb4_general_ci',
+        'DBCollat'     => 'utf8mb4_unicode_ci',
         'swapPre'      => '',
         'encrypt'      => false,
         'compress'     => false,
-        'strictOn'     => false,
+        'strictOn'     => true,
         'failover'     => [],
-        'port'         => 3306,
+        'port'         => 3307,
         'numberNative' => false,
         'foundRows'    => false,
         'dateFormat'   => [
@@ -158,32 +158,89 @@ class Database extends Config
     //    ];
 
     /**
-     * This database connection is used when running PHPUnit database tests.
+     * Dedicated Development Migration connection group (sg_migrator).
+     *
+     * @var array<string, mixed>
+     */
+    public array $migration_dev = [
+        'DSN'        => '',
+        'hostname'   => '127.0.0.1',
+        'username'   => '',
+        'password'   => '',
+        'database'   => 'space_gallery_dev',
+        'DBDriver'   => 'MySQLi',
+        'DBPrefix'   => '',
+        'pConnect'   => false,
+        'DBDebug'    => true,
+        'charset'    => 'utf8mb4',
+        'DBCollat'   => 'utf8mb4_unicode_ci',
+        'swapPre'    => '',
+        'encrypt'    => false,
+        'compress'   => false,
+        'strictOn'   => true,
+        'failover'   => [],
+        'port'       => 3307,
+        'dateFormat' => [
+            'date'     => 'Y-m-d',
+            'datetime' => 'Y-m-d H:i:s',
+            'time'     => 'H:i:s',
+        ],
+    ];
+
+    /**
+     * Dedicated Test Migration connection group (sg_test_migrator).
+     *
+     * @var array<string, mixed>
+     */
+    public array $migration_test = [
+        'DSN'        => '',
+        'hostname'   => '127.0.0.1',
+        'username'   => '',
+        'password'   => '',
+        'database'   => 'space_gallery_test',
+        'DBDriver'   => 'MySQLi',
+        'DBPrefix'   => '',
+        'pConnect'   => false,
+        'DBDebug'    => true,
+        'charset'    => 'utf8mb4',
+        'DBCollat'   => 'utf8mb4_unicode_ci',
+        'swapPre'    => '',
+        'encrypt'    => false,
+        'compress'   => false,
+        'strictOn'   => true,
+        'failover'   => [],
+        'port'       => 3307,
+        'dateFormat' => [
+            'date'     => 'Y-m-d',
+            'datetime' => 'Y-m-d H:i:s',
+            'time'     => 'H:i:s',
+        ],
+    ];
+
+    /**
+     * This database connection is used when running automated tests (sg_test_app).
      *
      * @var array<string, mixed>
      */
     public array $tests = [
-        'DSN'         => '',
-        'hostname'    => '127.0.0.1',
-        'username'    => '',
-        'password'    => '',
-        'database'    => ':memory:',
-        'DBDriver'    => 'SQLite3',
-        'DBPrefix'    => 'db_',  // Needed to ensure we're working correctly with prefixes live. DO NOT REMOVE FOR CI DEVS
-        'pConnect'    => false,
-        'DBDebug'     => true,
-        'charset'     => 'utf8',
-        'DBCollat'    => '',
-        'swapPre'     => '',
-        'encrypt'     => false,
-        'compress'    => false,
-        'strictOn'    => true,
-        'failover'    => [],
-        'port'        => 3306,
-        'foreignKeys' => true,
-        'busyTimeout' => 1000,
-        'synchronous' => null,
-        'dateFormat'  => [
+        'DSN'        => '',
+        'hostname'   => '127.0.0.1',
+        'username'   => '',
+        'password'   => '',
+        'database'   => 'space_gallery_test',
+        'DBDriver'   => 'MySQLi',
+        'DBPrefix'   => '',
+        'pConnect'   => false,
+        'DBDebug'    => true,
+        'charset'    => 'utf8mb4',
+        'DBCollat'   => 'utf8mb4_unicode_ci',
+        'swapPre'    => '',
+        'encrypt'    => false,
+        'compress'   => false,
+        'strictOn'   => true,
+        'failover'   => [],
+        'port'       => 3307,
+        'dateFormat' => [
             'date'     => 'Y-m-d',
             'datetime' => 'Y-m-d H:i:s',
             'time'     => 'H:i:s',
@@ -197,7 +254,7 @@ class Database extends Config
         // Ensure that we always set the database group to 'tests' if
         // we are currently running an automated test suite, so that
         // we don't overwrite live data on accident.
-        if (ENVIRONMENT === 'testing') {
+        if (ENVIRONMENT === 'testing' || env('SPACE_USE_TEST_DB') === '1') {
             $this->defaultGroup = 'tests';
         }
     }

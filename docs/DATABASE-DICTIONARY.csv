@@ -1,0 +1,339 @@
+Table Name,Field Name,Data Type,Precision,Allow NULL,Default Value,PK,FK,Referenced Table/Column,Implementation Status,Audit Classification,Data Sensitivity,Compatibility Notes
+artists,id,bigint(20) unsigned,,NO,NULL,YES,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,artist_code,varchar(64),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,slug,varchar(120),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,name_en,varchar(160),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,name_th,varchar(160),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,alias,varchar(160),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,specialty,varchar(160),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,nationality,varchar(120),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,based_in,varchar(160),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,artistic_style,varchar(200),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,short_bio_en,text,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,short_bio_th,text,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,bio_en,mediumtext,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,bio_th,mediumtext,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,statement_en,mediumtext,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,statement_th,mediumtext,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,portrait_media_id,bigint(20) unsigned,,YES,NULL,NO,YES,media_assets.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,portrait_alt_en,varchar(255),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,portrait_alt_th,varchar(255),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,portrait_credit,varchar(160),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,is_published,tinyint(1),,NO,0,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,show_in_shop,tinyint(1),,NO,0,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,is_featured,tinyint(1),,NO,0,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,is_archived,tinyint(1),,NO,0,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,is_demo_sample,tinyint(1),,NO,0,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,display_order,int(10) unsigned,,NO,1,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,legacy_updated_at_raw,varchar(40),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,created_by,bigint(20) unsigned,,NO,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,created_at,datetime(6),6,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,updated_by,bigint(20) unsigned,,YES,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artists,updated_at,datetime(6),6,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_education,id,bigint(20) unsigned,,NO,NULL,YES,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_education,artist_id,bigint(20) unsigned,,NO,NULL,NO,YES,artists.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_education,entry_code,varchar(64),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_education,year_period,varchar(64),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_education,degree,varchar(200),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_education,institution,varchar(200),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_education,country,varchar(120),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_education,description,text,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_education,display_order,int(10) unsigned,,NO,1,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_education,created_by,bigint(20) unsigned,,NO,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_education,created_at,datetime(6),6,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_education,updated_by,bigint(20) unsigned,,YES,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_education,updated_at,datetime(6),6,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_exhibitions,id,bigint(20) unsigned,,NO,NULL,YES,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_exhibitions,artist_id,bigint(20) unsigned,,NO,NULL,NO,YES,artists.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_exhibitions,entry_code,varchar(64),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_exhibitions,year_label,varchar(32),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_exhibitions,title,varchar(255),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_exhibitions,exhibition_type,varchar(80),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_exhibitions,venue,varchar(200),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_exhibitions,city_country,varchar(160),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_exhibitions,description,text,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_exhibitions,external_url,varchar(500),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_exhibitions,display_order,int(10) unsigned,,NO,1,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_exhibitions,created_by,bigint(20) unsigned,,NO,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_exhibitions,created_at,datetime(6),6,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_exhibitions,updated_by,bigint(20) unsigned,,YES,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_exhibitions,updated_at,datetime(6),6,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_gallery_images,id,bigint(20) unsigned,,NO,NULL,YES,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_gallery_images,artist_id,bigint(20) unsigned,,NO,NULL,NO,YES,artists.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_gallery_images,media_id,bigint(20) unsigned,,NO,NULL,NO,YES,media_assets.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_gallery_images,gallery_item_code,varchar(64),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_gallery_images,caption_en,varchar(255),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_gallery_images,caption_th,varchar(255),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_gallery_images,alt_text,varchar(255),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_gallery_images,credit,varchar(160),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_gallery_images,display_order,int(10) unsigned,,NO,1,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_gallery_images,is_published,tinyint(1),,NO,0,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_gallery_images,created_by,bigint(20) unsigned,,NO,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_gallery_images,created_at,datetime(6),6,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_gallery_images,updated_by,bigint(20) unsigned,,YES,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_gallery_images,updated_at,datetime(6),6,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_social_links,id,bigint(20) unsigned,,NO,NULL,YES,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_social_links,artist_id,bigint(20) unsigned,,NO,NULL,NO,YES,artists.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_social_links,platform,"enum('website','instagram','facebook')",,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_social_links,url,varchar(500),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_social_links,created_by,bigint(20) unsigned,,NO,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_social_links,created_at,datetime(6),6,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_social_links,updated_by,bigint(20) unsigned,,YES,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_social_links,updated_at,datetime(6),6,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_videos,id,bigint(20) unsigned,,NO,NULL,YES,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_videos,artist_id,bigint(20) unsigned,,NO,NULL,NO,YES,artists.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_videos,video_code,varchar(64),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_videos,provider,"enum('youtube','vimeo')",,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_videos,external_video_id,varchar(64),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_videos,source_url,varchar(500),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_videos,embed_url,varchar(500),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_videos,title_en,varchar(255),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_videos,title_th,varchar(255),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_videos,description_en,text,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_videos,description_th,text,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_videos,display_order,int(10) unsigned,,NO,1,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_videos,is_published,tinyint(1),,NO,0,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_videos,created_by,bigint(20) unsigned,,NO,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_videos,created_at,datetime(6),6,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_videos,updated_by,bigint(20) unsigned,,YES,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artist_videos,updated_at,datetime(6),6,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artworks,id,bigint(20) unsigned,,NO,NULL,YES,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artworks,artwork_code,varchar(64),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artworks,artist_id,bigint(20) unsigned,,NO,NULL,NO,YES,artists.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artworks,title_en,varchar(255),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artworks,title_th,varchar(255),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artworks,series_theme,varchar(160),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artworks,medium_tech,varchar(255),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artworks,dimensions,varchar(120),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artworks,year_label,varchar(32),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artworks,description_en,text,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artworks,description_th,text,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artworks,price_usd,"decimal(12,2)",,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artworks,currency,char(3),,NO,'USD',NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artworks,is_price_tbc,tinyint(1),,NO,1,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artworks,status,"enum('available','reserved','sold')",,NO,'available',NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artworks,main_media_id,bigint(20) unsigned,,YES,NULL,NO,YES,media_assets.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artworks,video_url,varchar(500),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artworks,video_title,varchar(255),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artworks,is_published,tinyint(1),,NO,0,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artworks,show_in_shop,tinyint(1),,NO,0,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artworks,is_demo_sample,tinyint(1),,NO,0,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artworks,display_order,int(10) unsigned,,NO,1,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artworks,created_by,bigint(20) unsigned,,NO,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artworks,created_at,datetime(6),6,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artworks,updated_by,bigint(20) unsigned,,YES,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artworks,updated_at,datetime(6),6,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artwork_images,id,bigint(20) unsigned,,NO,NULL,YES,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artwork_images,artwork_id,bigint(20) unsigned,,NO,NULL,NO,YES,artworks.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artwork_images,media_id,bigint(20) unsigned,,NO,NULL,NO,YES,media_assets.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artwork_images,image_code,varchar(64),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artwork_images,role,"enum('main','additional')",,NO,'additional',NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artwork_images,caption_en,varchar(255),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artwork_images,caption_th,varchar(255),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artwork_images,display_order,int(10) unsigned,,NO,1,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artwork_images,is_published,tinyint(1),,NO,0,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artwork_images,created_by,bigint(20) unsigned,,NO,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artwork_images,created_at,datetime(6),6,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artwork_images,updated_by,bigint(20) unsigned,,YES,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+artwork_images,updated_at,datetime(6),6,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+audit_logs,id,bigint(20) unsigned,,NO,NULL,YES,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+audit_logs,actor_id,bigint(20) unsigned,,YES,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+audit_logs,actor_type,varchar(32),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+audit_logs,module,varchar(64),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+audit_logs,entity_type,varchar(64),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+audit_logs,entity_id,varchar(64),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+audit_logs,action,varchar(40),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+audit_logs,event_timestamp,datetime(6),6,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+audit_logs,old_values,longtext,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+audit_logs,new_values,longtext,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+audit_logs,correlation_id,varchar(64),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+audit_logs,transaction_id,varchar(64),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+audit_logs,source_provenance,varchar(64),,NO,'ci4_app',NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+exhibitions,id,bigint(20) unsigned,,NO,NULL,YES,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+exhibitions,exhibition_code,varchar(64),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+exhibitions,slug,varchar(120),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+exhibitions,title_en,varchar(255),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+exhibitions,title_th,varchar(255),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+exhibitions,lead_artist_id,bigint(20) unsigned,,YES,NULL,NO,YES,artists.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+exhibitions,venue,varchar(200),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+exhibitions,date_range_label,varchar(120),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+exhibitions,start_date,date,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+exhibitions,end_date,date,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+exhibitions,description_en,mediumtext,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+exhibitions,description_th,mediumtext,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+exhibitions,cover_media_id,bigint(20) unsigned,,YES,NULL,NO,YES,media_assets.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+exhibitions,is_published,tinyint(1),,NO,0,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+exhibitions,currently_exhibiting,tinyint(1),,NO,0,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+exhibitions,display_order,int(10) unsigned,,NO,1,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+exhibitions,created_by,bigint(20) unsigned,,NO,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+exhibitions,created_at,datetime(6),6,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+exhibitions,updated_by,bigint(20) unsigned,,YES,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+exhibitions,updated_at,datetime(6),6,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+exhibition_artworks,id,bigint(20) unsigned,,NO,NULL,YES,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+exhibition_artworks,exhibition_id,bigint(20) unsigned,,NO,NULL,NO,YES,exhibitions.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+exhibition_artworks,artwork_id,bigint(20) unsigned,,NO,NULL,NO,YES,artworks.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+exhibition_artworks,display_order,int(10) unsigned,,NO,1,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+exhibition_artworks,created_by,bigint(20) unsigned,,NO,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+exhibition_artworks,created_at,datetime(6),6,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_articles,id,bigint(20) unsigned,,NO,NULL,YES,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_articles,article_code,varchar(64),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_articles,slug,varchar(140),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_articles,pillar,varchar(64),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_articles,title_en,varchar(255),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_articles,title_th,varchar(255),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_articles,excerpt_en,text,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_articles,excerpt_th,text,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_articles,content_en,mediumtext,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_articles,content_th,mediumtext,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_articles,cover_media_id,bigint(20) unsigned,,YES,NULL,NO,YES,media_assets.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_articles,og_media_id,bigint(20) unsigned,,YES,NULL,NO,YES,media_assets.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_articles,video_url,varchar(500),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_articles,video_title,varchar(255),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_articles,status,"enum('draft','published','archived')",,NO,'draft',NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_articles,is_featured,tinyint(1),,NO,0,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_articles,display_order,int(10) unsigned,,NO,1,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_articles,published_at,datetime(6),6,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_articles,created_by,bigint(20) unsigned,,NO,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_articles,created_at,datetime(6),6,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_articles,updated_by,bigint(20) unsigned,,YES,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_articles,updated_at,datetime(6),6,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_images,id,bigint(20) unsigned,,NO,NULL,YES,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_images,article_id,bigint(20) unsigned,,NO,NULL,NO,YES,journal_articles.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_images,media_id,bigint(20) unsigned,,NO,NULL,NO,YES,media_assets.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_images,image_code,varchar(64),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_images,caption_en,varchar(255),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_images,caption_th,varchar(255),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_images,display_order,int(10) unsigned,,NO,1,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_images,is_published,tinyint(1),,NO,0,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_images,created_by,bigint(20) unsigned,,NO,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_images,created_at,datetime(6),6,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_images,updated_by,bigint(20) unsigned,,YES,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+journal_images,updated_at,datetime(6),6,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+media_assets,id,bigint(20) unsigned,,NO,NULL,YES,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+media_assets,media_uid,varchar(64),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+media_assets,storage_driver,varchar(32),,NO,'local_private',NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+media_assets,storage_key,varchar(500),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+media_assets,original_filename,varchar(255),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+media_assets,mime_type,varchar(100),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+media_assets,byte_size,bigint(20) unsigned,,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+media_assets,sha256_hash,char(64),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+media_assets,visibility,"enum('private','public')",,NO,'private',NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+media_assets,uploaded_by,bigint(20) unsigned,,YES,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+media_assets,created_by,bigint(20) unsigned,,NO,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+media_assets,created_at,datetime(6),6,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+media_assets,updated_by,bigint(20) unsigned,,YES,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+media_assets,updated_at,datetime(6),6,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+migration_provenance,id,bigint(20) unsigned,,NO,NULL,YES,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+migration_provenance,batch_uid,varchar(64),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+migration_provenance,source_system,varchar(64),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+migration_provenance,entity_type,varchar(64),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+migration_provenance,legacy_id,varchar(120),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+migration_provenance,target_id,bigint(20) unsigned,,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+migration_provenance,imported_at,datetime(6),6,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+migration_provenance,imported_by,bigint(20) unsigned,,NO,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+migration_provenance,metadata_note,varchar(255),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+permissions,id,bigint(20) unsigned,,NO,NULL,YES,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+permissions,permission_key,varchar(100),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+permissions,description,varchar(255),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+permissions,created_by,bigint(20) unsigned,,NO,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+permissions,created_at,datetime(6),6,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+permissions,updated_by,bigint(20) unsigned,,YES,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+permissions,updated_at,datetime(6),6,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+roles,id,bigint(20) unsigned,,NO,NULL,YES,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+roles,role_key,varchar(64),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+roles,role_name,varchar(120),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+roles,created_by,bigint(20) unsigned,,NO,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+roles,created_at,datetime(6),6,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+roles,updated_by,bigint(20) unsigned,,YES,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+roles,updated_at,datetime(6),6,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+role_permissions,id,bigint(20) unsigned,,NO,NULL,YES,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+role_permissions,role_id,bigint(20) unsigned,,NO,NULL,NO,YES,roles.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+role_permissions,permission_id,bigint(20) unsigned,,NO,NULL,NO,YES,permissions.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+role_permissions,created_by,bigint(20) unsigned,,NO,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+role_permissions,created_at,datetime(6),6,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+spaces,id,bigint(20) unsigned,,NO,NULL,YES,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+spaces,space_code,varchar(64),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+spaces,space_no,varchar(16),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+spaces,slug,varchar(80),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+spaces,name_en,varchar(160),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+spaces,name_th,varchar(160),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+spaces,theme,varchar(160),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+spaces,short_desc_en,text,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+spaces,short_desc_th,text,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+spaces,full_desc_en,mediumtext,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+spaces,full_desc_th,mediumtext,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+spaces,location,varchar(160),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+spaces,address,varchar(255),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+spaces,opening_hours,varchar(255),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+spaces,contact_phone,varchar(64),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+spaces,contact_email,varchar(160),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+spaces,line_handle,varchar(64),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+spaces,hero_media_id,bigint(20) unsigned,,YES,NULL,NO,YES,media_assets.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+spaces,display_order,int(10) unsigned,,NO,1,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+spaces,is_open,tinyint(1),,NO,0,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+spaces,status,"enum('draft','published')",,NO,'draft',NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+spaces,is_default,tinyint(1),,NO,0,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+spaces,created_by,bigint(20) unsigned,,NO,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+spaces,created_at,datetime(6),6,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+spaces,updated_by,bigint(20) unsigned,,YES,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+spaces,updated_at,datetime(6),6,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+space_media,id,bigint(20) unsigned,,NO,NULL,YES,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+space_media,space_id,bigint(20) unsigned,,NO,NULL,NO,YES,spaces.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+space_media,media_id,bigint(20) unsigned,,NO,NULL,NO,YES,media_assets.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+space_media,display_order,int(10) unsigned,,NO,1,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+space_media,created_by,bigint(20) unsigned,,NO,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+space_media,created_at,datetime(6),6,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+users,id,bigint(20) unsigned,,NO,NULL,YES,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+users,actor_code,varchar(64),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+users,email,varchar(190),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+users,display_name,varchar(160),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+users,password_hash,varchar(255),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Secret,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+users,actor_type,"enum('admin_user','system','import','migration')",,NO,'admin_user',NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+users,is_active,tinyint(1),,NO,1,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+users,created_by,bigint(20) unsigned,,YES,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+users,created_at,datetime(6),6,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+users,updated_by,bigint(20) unsigned,,YES,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+users,updated_at,datetime(6),6,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+user_roles,id,bigint(20) unsigned,,NO,NULL,YES,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+user_roles,user_id,bigint(20) unsigned,,NO,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+user_roles,role_id,bigint(20) unsigned,,NO,NULL,NO,YES,roles.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+user_roles,created_by,bigint(20) unsigned,,NO,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+user_roles,created_at,datetime(6),6,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+website_content_sections,id,bigint(20) unsigned,,NO,NULL,YES,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+website_content_sections,section_code,varchar(64),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+website_content_sections,section_key,varchar(64),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+website_content_sections,page_key,varchar(32),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+website_content_sections,label,varchar(128),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+website_content_sections,eyebrow_en,varchar(160),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+website_content_sections,eyebrow_th,varchar(160),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+website_content_sections,title_en,varchar(255),,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+website_content_sections,title_th,varchar(255),,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+website_content_sections,body_en,mediumtext,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+website_content_sections,body_th,mediumtext,,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+website_content_sections,hero_media_id,bigint(20) unsigned,,YES,NULL,NO,YES,media_assets.id,MIGRATED AND VERIFIED,Foreign Key,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+website_content_sections,display_order,int(10) unsigned,,NO,1,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+website_content_sections,status,"enum('draft','published')",,NO,'draft',NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+website_content_sections,is_default,tinyint(1),,NO,0,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+website_content_sections,created_by,bigint(20) unsigned,,NO,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+website_content_sections,created_at,datetime(6),6,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+website_content_sections,updated_by,bigint(20) unsigned,,YES,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+website_content_sections,updated_at,datetime(6),6,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+website_settings,setting_key,varchar(64),,NO,NULL,YES,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+website_settings,setting_json,longtext,,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+website_settings,config_version,int(10) unsigned,,NO,1,NO,NO,NULL,MIGRATED AND VERIFIED,Business Data,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+website_settings,created_by,bigint(20) unsigned,,NO,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+website_settings,created_at,datetime(6),6,NO,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+website_settings,updated_by,bigint(20) unsigned,,YES,NULL,NO,YES,users.id,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+website_settings,updated_at,datetime(6),6,YES,NULL,NO,NO,NULL,MIGRATED AND VERIFIED,Audit Field,Internal/Public,MariaDB 10.6.28 & 11.4.14 InnoDB utf8mb4_unicode_ci
+customers,id,bigint(20) unsigned,,NO,AUTO_INCREMENT,YES,NO,NULL,DESIGNED-ONLY (Phase 05C P1),Identity Key,PII/Confidential,MariaDB 10.6.28+
+customer_aliases,id,bigint(20) unsigned,,NO,AUTO_INCREMENT,YES,NO,NULL,DESIGNED-ONLY (Phase 05C P1),Identity Key,PII/Confidential,MariaDB 10.6.28+
+customer_notes,id,bigint(20) unsigned,,NO,AUTO_INCREMENT,YES,NO,NULL,DESIGNED-ONLY (Phase 05C P1),Identity Key,PII/Confidential,MariaDB 10.6.28+
+customer_contact_identifiers,id,bigint(20) unsigned,,NO,AUTO_INCREMENT,YES,NO,NULL,DESIGNED-ONLY (Phase 05C P1),Identity Key,PII/Confidential,MariaDB 10.6.28+
+newsletter_subscriptions,id,bigint(20) unsigned,,NO,AUTO_INCREMENT,YES,NO,NULL,DESIGNED-ONLY (Phase 05C P1),Identity Key,PII/Confidential,MariaDB 10.6.28+
+consent_events,id,bigint(20) unsigned,,NO,AUTO_INCREMENT,YES,NO,NULL,DESIGNED-ONLY (Phase 05C P1),Identity Key,PII/Confidential,MariaDB 10.6.28+
+enquiries,id,bigint(20) unsigned,,NO,AUTO_INCREMENT,YES,NO,NULL,DESIGNED-ONLY (Phase 05C P1),Identity Key,PII/Confidential,MariaDB 10.6.28+
+orders,id,bigint(20) unsigned,,NO,AUTO_INCREMENT,YES,NO,NULL,DESIGNED-ONLY (Phase 05C P1),Identity Key,PII/Confidential,MariaDB 10.6.28+
+order_items,id,bigint(20) unsigned,,NO,AUTO_INCREMENT,YES,NO,NULL,DESIGNED-ONLY (Phase 05C P1),Identity Key,PII/Confidential,MariaDB 10.6.28+
+order_status_history,id,bigint(20) unsigned,,NO,AUTO_INCREMENT,YES,NO,NULL,DESIGNED-ONLY (Phase 05C P1),Identity Key,PII/Confidential,MariaDB 10.6.28+
+artwork_reservations,id,bigint(20) unsigned,,NO,AUTO_INCREMENT,YES,NO,NULL,DESIGNED-ONLY (Phase 05C P1),Identity Key,PII/Confidential,MariaDB 10.6.28+
+payment_records,id,bigint(20) unsigned,,NO,AUTO_INCREMENT,YES,NO,NULL,DESIGNED-ONLY (Phase 05C P1),Identity Key,PII/Confidential,MariaDB 10.6.28+

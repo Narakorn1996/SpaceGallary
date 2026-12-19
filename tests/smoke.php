@@ -2,14 +2,47 @@
 
 require __DIR__ . '/../app/Config/SitePages.php';
 chdir(dirname(__DIR__));
+
+// Bootstrap CI4 minimally to provision an ephemeral smoke admin in space_gallery_test (never space_gallery_dev)
+define('FCPATH', __DIR__ . '/../public/');
+if (! defined('ENVIRONMENT')) {
+    define('ENVIRONMENT', 'production');
+}
+require FCPATH . '../app/Config/Paths.php';
+$paths = new Config\Paths();
+require $paths->systemDirectory . '/Boot.php';
+CodeIgniter\Boot::bootConsole($paths);
+
+$migDb = \Config\Database::connect('migration_test', false);
+$migDb->initialize();
+$password = bin2hex(random_bytes(20));
+$smokeCode = 'smoke-' . bin2hex(random_bytes(4));
+$sys = $migDb->table('users')->where('actor_code', 'sys-core')->get()->getRowArray();
+$role = $migDb->table('roles')->where('role_key', 'super_admin')->get()->getRowArray();
+$now = gmdate('Y-m-d H:i:s') . '.000000';
+$migDb->table('users')->insert([
+    'actor_code' => $smokeCode, 'email' => $smokeCode . '@example.invalid',
+    'display_name' => 'Smoke Admin', 'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+    'actor_type' => 'admin_user', 'is_active' => 1, 'created_by' => (int) $sys['id'], 'created_at' => $now,
+]);
+$smokeUserId = (int) $migDb->insertID();
+$migDb->table('user_roles')->insert([
+    'user_id' => $smokeUserId, 'role_id' => (int) $role['id'], 'created_by' => (int) $sys['id'], 'created_at' => $now,
+]);
+
+$testCfg = config('Database')->tests;
+putenv('database.default.hostname=' . $testCfg['hostname']);
+putenv('database.default.port=' . $testCfg['port']);
+putenv('database.default.database=' . $testCfg['database']);
+putenv('database.default.username=' . $testCfg['username']);
+putenv('database.default.password=' . $testCfg['password']);
+
 $port = random_int(18000, 29000);
 $base = "http://127.0.0.1:$port/";
-$password = bin2hex(random_bytes(20));
-putenv('SPACE_ADMIN_USER=smoke');
-putenv('SPACE_ADMIN_HASH=' . password_hash($password, PASSWORD_DEFAULT));
+putenv('SPACE_USE_TEST_DB=1');
 putenv('app.baseURL=' . $base);
 putenv('CI_ENVIRONMENT=production');
-$server = proc_open([PHP_BINARY, '-S', "127.0.0.1:$port", '-t', 'public', 'vendor/codeigniter4/framework/system/rewrite.php'],
+$server = proc_open([PHP_BINARY, '-d', 'variables_order=EGPCS', '-S', "127.0.0.1:$port", '-t', 'public', 'vendor/codeigniter4/framework/system/rewrite.php'],
     [1 => ['file', 'php://temp', 'w'], 2 => ['file', 'php://temp', 'w']], $pipes);
 try {
     for ($i = 0; $i < 50; $i++) {
@@ -85,7 +118,7 @@ try {
     }
     $get('backend/api/save_customer.php', 404);
     $get('unknown.html', 404);
-    $credentials = ['username' => 'smoke', 'password' => $password];
+    $credentials = ['username' => $smokeCode, 'password' => $password];
     $get('backend/login', 303, $credentials);
     $redirect('backend', 'backend/login');
     $get('backend/login', 303, $token($get('backend/login')) + ['password' => 'invalid'] + $credentials);
@@ -101,4 +134,7 @@ try {
 } finally {
     proc_terminate($server);
     proc_close($server);
+    $migDb->table('audit_logs')->where('actor_id', $smokeUserId)->delete();
+    $migDb->table('user_roles')->where('user_id', $smokeUserId)->delete();
+    $migDb->table('users')->where('id', $smokeUserId)->delete();
 }

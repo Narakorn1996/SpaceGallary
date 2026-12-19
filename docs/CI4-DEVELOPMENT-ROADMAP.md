@@ -12,8 +12,8 @@
 | 02 | จัดกลุ่ม Routes และเอา `.html` ออกจาก URL | เสร็จ | หน้าแรกเรียก `Home::index()` โดยตรง ลิงก์เก่าส่งต่อพร้อมพารามิเตอร์ |
 | 03 | แยก Layout กลาง | เสร็จ | แก้ Header, Navbar, Footer และ Sidebar ในโฟลเดอร์ `layouts/` ของแต่ละฝั่ง |
 | 04 | ปรับ href, src และ JavaScript | เสร็จ | เปิดเว็บจากโฟลเดอร์ย่อยได้ ลิงก์ศิลปินและบทความใช้ slug |
-| 05 | ออกแบบ MySQL และสร้าง Migration | **งานถัดไป** | สร้างฐานข้อมูลทดสอบจากศูนย์ได้ มีคีย์ ความสัมพันธ์ ดัชนี และข้อมูลตัวอย่าง |
-| 06 | สร้าง Models และ Services | รอ Phase 05 | ทดสอบอ่านเขียน ตรวจข้อมูลซ้ำ และยกเลิกธุรกรรมเมื่อบันทึกไม่ครบได้ |
+| 05 | ออกแบบ MySQL และสร้าง Migration | **P0 เสร็จแล้ว (เหลือ Phase 05C P1)** | Shared Foundation (`8`) + Artists (`4`) + P0 (`12`) = `24` ตาราง (`333` คอลัมน์, `70` FKs) รันและทดสอบบน `space_gallery_test` & `space_gallery_dev` ผ่านแล้ว ([บันทึกงาน](work-logs/2026-12-18-sg-ci4-p05b.md)) |
+| 06 | สร้าง Models และ Services | **Phase 06A เสร็จบางส่วน (Auth/RBAC/Audit + Artists Vertical Slice) — รอ Owner V2 Grants & Admin Provision** | `AuthService`, `RbacService`, `AuditService`, `ArtistModel`, `MediaAssetModel`, `ArtistService`, `Backend\Artists`, `Frontend\Artists` ผ่าน `p06a_acceptance.php` & `smoke.php` ([บันทึกงาน](work-logs/2026-12-18-sg-ci4-p06a.md)); โมดูลอื่นรอ Phase 06B+ |
 | 07 | เชื่อม CRUD หลังบ้าน | รอ Phase 06 | ผู้มีสิทธิ์จัดการข้อมูลได้ ตรวจสิทธิ์ที่เซิร์ฟเวอร์และป้องกัน CSRF |
 | 08 | เชื่อมข้อมูลหน้าบ้าน | รอ Phase 07 ของโมดูลนั้น | อีกเบราว์เซอร์เห็นข้อมูลที่เผยแพร่แล้ว และเปิดฉบับร่างผ่าน URL ตรงไม่ได้ |
 | 09 | ยกเลิก Mock Data และการเก็บข้อมูลธุรกิจในเบราว์เซอร์ | ทำทีละโมดูลหลังตรวจรับ | ข้อมูลธุรกิจอ่านเขียนจาก MySQL เท่านั้น เมื่อ API ล้มเหลวต้องแจ้งผู้ใช้และไม่แสดงผลสำเร็จ |
@@ -23,7 +23,7 @@
 1. ตรวจสาขาและไฟล์ที่แก้ค้างด้วย `git status -sb` แล้วอ่าน [สถานะล่าสุด](PROJECT-STATUS.md) และ [วิธีติดตั้ง CI4](CI4-SETUP.md) หากสถานะเปลี่ยนหลังวันที่ข้างต้น ให้ยึดสถานะล่าสุดและโค้ดจริง
 2. ใช้ PHP 8.3 ใน Docker สำหรับเครื่องพัฒนา Windows นี้ รัน `.\CI4.bat install` เมื่อติดตั้งครั้งแรก และ `.\CI4.bat test` เพื่อตรวจระบบก่อนแก้ไข
 3. เปิด [หน้าแรก](http://php8.local/SpaceGallary/public/) และ [หลังบ้าน](http://php8.local/SpaceGallary/public/backend/login) หรือใช้ `.\CI4.bat serve` ที่ `http://localhost:8080/` ข้อมูลเดโมของสองโฮสต์แยกกัน
-4. อ่าน [รายการข้อมูลที่ต้องย้าย](PRODUCTION-DATA-MIGRATION-INVENTORY.md) และ [ข้อกำหนด Services และ API](CI4-MYSQL-INTEGRATION-HANDOFF.md) ก่อนกำหนดตารางและชื่อฟิลด์
+4. อ่าน [รายการข้อมูลที่ต้องย้าย](PRODUCTION-DATA-MIGRATION-INVENTORY.md), [ข้อกำหนด Services และ API](CI4-MYSQL-INTEGRATION-HANDOFF.md) และ [มาตรฐาน Database Audit](DATABASE-AUDIT-STANDARD.md) *(ข้อกำหนดบังคับถาวรสำหรับ Phase 05–09)* ก่อนกำหนดตารางและชื่อฟิลด์
 
 ## Phase 05 — ชุดงานแรกที่ส่งต่อได้
 
@@ -54,3 +54,13 @@
 - ทดสอบด้วยสองเบราว์เซอร์ สร้างฉบับร่าง เผยแพร่ แก้ไข และถอนการเผยแพร่ ตรวจผลจากฝั่งผู้เยี่ยมชมทุกครั้ง
 - อัปเดต [PROJECT-STATUS.md](PROJECT-STATUS.md) และเขียน [บันทึกงาน](work-logs/) ระบุไฟล์ที่แก้ ผลทดสอบ ข้อจำกัด และงานชิ้นถัดไป ดู [ตัวอย่าง Phase 01–04](work-logs/2026-12-17-ci4-phases-1-4.md)
 - ก่อนเปิดใช้จริง ตรวจ RBAC, HTTPS, การสำรองและกู้คืนข้อมูลตาม [Production MVP Roadmap](PRODUCTION-MVP-ROADMAP.md) โดย Phase 05–06 ตรงกับ SG-PROD-02 และ Phase 07–09 อยู่ในงานเชื่อมระบบ SG-PROD-03 ส่วนการตรวจรับก่อนเปิดจริงเป็น SG-PROD-04
+
+## Mandatory Future Release Milestones (`SG-CI4-P07B` – `P07D`)
+
+- **`SG-CI4-P07B` — Actual Hosting Verification & Restricted Staging Deployment**: Verify actual target HostNeverDie DirectAdmin PHP `8.2+` (`8.3` target), extensions, MariaDB `10.6.28+`, HTTPS, document root isolation, V4 least-privilege grants, and post-deployment smoke checks.
+- **`SG-CI4-P07C` — Stakeholder UAT**: Complete structured stakeholder acceptance testing on the restricted staging environment.
+- **`SG-CI4-P07D` — Git Release & Deployment Handoff**:
+  - **Official Repository**: `https://github.com/Narakorn1996/SpaceGallary`
+  - **Remote**: `https://github.com/Narakorn1996/SpaceGallary.git`
+  - **Mandatory Controls**: Preserve repository history, verify remote baseline, perform secret scanning, review the full `git diff`, create an approved release commit, and record the immutable commit SHA and release tag for the installation team.
+  - **Authorization Gate**: Do **NOT** perform this Git release prior to successful hosting verification, stakeholder UAT, Independent Acceptance, and explicit Project Owner authorization.

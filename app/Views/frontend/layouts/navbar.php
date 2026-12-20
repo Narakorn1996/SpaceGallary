@@ -1,6 +1,10 @@
 <?php
+$wineEnabled = ! empty($siteSettings['wineEnabled']);
 $links = ['index' => 'The Space', 'spaces' => 'Spaces', 'wine' => 'Wine', 'journal' => 'Journal',
     'artists' => 'Artists', 'events' => 'Events', 'shop' => 'Shop'];
+if (! $wineEnabled) {
+    unset($links['wine']);
+}
 $active = [
     'artist' => 'artists', 'wine-detail' => 'wine', 'journal-detail' => 'journal',
     'exhibition-detail' => 'events', 'book-event' => 'events', 'book-visit' => 'spaces',

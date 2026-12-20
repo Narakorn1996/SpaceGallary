@@ -492,7 +492,7 @@
 
 
 
-<section class="page on" style="padding-top:0;">
+<section class="page on" style="padding-top:0;" data-wine-enabled="<?= ! empty($siteSettings['wineEnabled']) ? '1' : '0' ?>" data-wine-age-gate="<?= ! empty($wineAgeGateEnabled) ? '1' : '0' ?>" data-wine-min-age="<?= (int) ($wineMinimumAge ?? 20) ?>">
 <div class="wrap">
   
   <!-- Breadcrumb (Vins & Millésimes) -->

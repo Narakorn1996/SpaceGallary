@@ -10,9 +10,9 @@ use CodeIgniter\HTTP\Files\UploadedFile;
 class ExhibitionService extends AbstractEntityService
 {
     private const MUTABLE_FIELDS = [
-        'slug', 'title_en', 'title_th', 'lead_artist_id', 'venue',
+        'slug', 'title_en', 'title_th', 'lead_artist_id', 'space_id', 'venue',
         'date_range_label', 'start_date', 'end_date', 'description_en',
-        'description_th', 'cover_media_id', 'currently_exhibiting', 'display_order',
+        'description_th', 'cover_media_id', 'is_published', 'currently_exhibiting', 'display_order',
     ];
 
     /**
@@ -21,8 +21,9 @@ class ExhibitionService extends AbstractEntityService
     public function listAll(): array
     {
         return $this->db->table('exhibitions e')
-            ->select('e.*, a.name_en AS lead_artist_name, m.media_uid AS cover_media_uid')
+            ->select('e.*, a.name_en AS lead_artist_name, s.name_en AS space_name, m.media_uid AS cover_media_uid')
             ->join('artists a', 'a.id = e.lead_artist_id', 'left')
+            ->join('spaces s', 's.id = e.space_id', 'left')
             ->join('media_assets m', 'm.id = e.cover_media_id', 'left')
             ->orderBy('e.display_order', 'ASC')
             ->orderBy('e.id', 'ASC')
@@ -48,7 +49,9 @@ class ExhibitionService extends AbstractEntityService
     public function getById(int $id): ?array
     {
         $row = $this->db->table('exhibitions e')
-            ->select('e.*, m.media_uid AS cover_media_uid')
+            ->select('e.*, a.name_en AS lead_artist_name, a.slug AS lead_artist_slug, s.name_en AS space_name_en, s.slug AS space_slug, m.media_uid AS cover_media_uid')
+            ->join('artists a', 'a.id = e.lead_artist_id', 'left')
+            ->join('spaces s', 's.id = e.space_id', 'left')
             ->join('media_assets m', 'm.id = e.cover_media_id', 'left')
             ->where('e.id', $id)
             ->get()
@@ -56,13 +59,24 @@ class ExhibitionService extends AbstractEntityService
         if (! $row) return null;
         $row['version_token'] = self::versionToken($row);
         $row['artworks'] = $this->db->table('exhibition_artworks ea')
-            ->select('ea.*, aw.artwork_code, aw.title_en')
+            ->select('ea.*, aw.artwork_code, aw.title_en, aw.price_usd, aw.is_price_tbc, aw.status AS artwork_status, m.media_uid AS main_media_uid')
             ->join('artworks aw', 'aw.id = ea.artwork_id')
+            ->join('media_assets m', 'm.id = aw.main_media_id', 'left')
             ->where('ea.exhibition_id', $id)
             ->orderBy('ea.display_order', 'ASC')
             ->get()
             ->getResultArray();
         return $row;
+    }
+
+    public function getBySlug(string $slug, bool $publishedOnly = true): ?array
+    {
+        $b = $this->db->table('exhibitions')->select('id')->where('slug', trim($slug));
+        if ($publishedOnly) {
+            $b->where('is_published', 1);
+        }
+        $r = $b->get()->getRowArray();
+        return $r ? $this->getById((int) $r['id']) : null;
     }
 
     public function create(array $input, int $actorId): array
@@ -79,6 +93,7 @@ class ExhibitionService extends AbstractEntityService
             'title_en'             => $titleEn,
             'title_th'             => $this->strOrNull($input, 'title_th'),
             'lead_artist_id'       => ! empty($input['lead_artist_id']) ? (int) $input['lead_artist_id'] : null,
+            'space_id'             => ! empty($input['space_id']) ? (int) $input['space_id'] : null,
             'venue'                => $this->strOrNull($input, 'venue'),
             'date_range_label'     => $this->strOrNull($input, 'date_range_label'),
             'start_date'           => $this->strOrNull($input, 'start_date'),
@@ -86,7 +101,7 @@ class ExhibitionService extends AbstractEntityService
             'description_en'       => $this->strOrNull($input, 'description_en'),
             'description_th'       => $this->strOrNull($input, 'description_th'),
             'cover_media_id'       => ! empty($input['cover_media_id']) ? (int) $input['cover_media_id'] : null,
-            'is_published'         => 0,
+            'is_published'         => array_key_exists('is_published', $input) ? $this->boolInt($input['is_published']) : 0,
             'currently_exhibiting' => $this->boolInt($input['currently_exhibiting'] ?? 0),
             'display_order'        => max(1, (int) ($input['display_order'] ?? 1)),
             'created_by'           => $actorId,
@@ -137,6 +152,8 @@ class ExhibitionService extends AbstractEntityService
                 if (array_key_exists($sf, $input)) $data[$sf] = $this->strOrNull($input, $sf);
             }
             if (array_key_exists('lead_artist_id', $input)) $data['lead_artist_id'] = ! empty($input['lead_artist_id']) ? (int) $input['lead_artist_id'] : null;
+            if (array_key_exists('space_id', $input)) $data['space_id'] = ! empty($input['space_id']) ? (int) $input['space_id'] : null;
+            if (array_key_exists('is_published', $input)) $data['is_published'] = $this->boolInt($input['is_published']);
             if (array_key_exists('currently_exhibiting', $input)) $data['currently_exhibiting'] = $this->boolInt($input['currently_exhibiting']);
             if (array_key_exists('display_order', $input)) $data['display_order'] = max(1, (int) $input['display_order']);
             if (! empty($input['clear_cover_media_id'])) $data['cover_media_id'] = null;
@@ -233,6 +250,55 @@ class ExhibitionService extends AbstractEntityService
             if ($this->db->transStatus() === false || ! $this->db->transCommit()) {
                 $this->db->transRollback();
                 throw new \RuntimeException('Failed to commit unlinkArtwork.');
+            }
+        } catch (\Throwable $e) {
+            $this->db->transRollback();
+            throw $e;
+        }
+    }
+
+    /**
+     * Synchronize linked artworks from multi-artwork checkbox array.
+     *
+     * @param list<int> $artworkIds
+     */
+    public function syncArtworks(int $exhibitionId, array $artworkIds, int $actorId): void
+    {
+        $cleanIds = array_values(array_unique(array_filter(array_map('intval', $artworkIds), static fn ($v) => $v > 0)));
+        if (! $this->db->transBegin()) {
+            throw new \RuntimeException('Failed to start syncArtworks tx.');
+        }
+        try {
+            $existingRows = $this->db->table('exhibition_artworks')->where('exhibition_id', $exhibitionId)->get()->getResultArray();
+            $existingIds = array_map(static fn ($r) => (int) $r['artwork_id'], $existingRows);
+
+            foreach (array_diff($existingIds, $cleanIds) as $rmId) {
+                $this->db->table('exhibition_artworks')->where(['exhibition_id' => $exhibitionId, 'artwork_id' => (int) $rmId])->delete();
+            }
+            $now = AuditService::utcNow();
+            foreach ($cleanIds as $idx => $awId) {
+                if (in_array($awId, $existingIds, true)) {
+                    $this->db->table('exhibition_artworks')
+                        ->where(['exhibition_id' => $exhibitionId, 'artwork_id' => $awId])
+                        ->update(['display_order' => $idx + 1]);
+                } else {
+                    $this->db->table('exhibition_artworks')->insert([
+                        'exhibition_id' => $exhibitionId,
+                        'artwork_id'    => $awId,
+                        'display_order' => $idx + 1,
+                        'created_by'    => $actorId,
+                        'created_at'    => $now,
+                    ]);
+                }
+            }
+            $this->audit->record($this->db, [
+                'actor_id' => $actorId, 'actor_type' => 'admin_user', 'module' => 'exhibitions',
+                'entity_type' => 'exhibition_artworks', 'entity_id' => (string) $exhibitionId,
+                'action' => 'sync_artworks', 'new_values' => ['artwork_ids' => $cleanIds],
+            ]);
+            if ($this->db->transStatus() === false || ! $this->db->transCommit()) {
+                $this->db->transRollback();
+                throw new \RuntimeException('Failed to commit syncArtworks.');
             }
         } catch (\Throwable $e) {
             $this->db->transRollback();

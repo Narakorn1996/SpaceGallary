@@ -2,11 +2,24 @@
 
 namespace App\Services;
 
+use CodeIgniter\HTTP\Files\UploadedFile;
+
 /**
- * Website Content Sections Service (SG-CI4-P06B — Milestone 13).
+ * Website Content Sections Service (SG-CI4-P06B — Milestone 13 / Batch A #4 Parity).
  */
 class ContentSectionService extends AbstractEntityService
 {
+    public const PAGE_KEYS = [
+        'home'     => 'Home',
+        'spaces'   => 'Spaces',
+        'sansai'   => 'Sansai Art Space',
+        'artists'  => 'Artists',
+        'shop'     => 'Shop',
+        'events'   => 'Exhibitions & Events',
+        'journal'  => 'Journal',
+        'contact'  => 'Contact',
+    ];
+
     private const MUTABLE_FIELDS = [
         'section_key', 'page_key', 'label', 'eyebrow_en', 'eyebrow_th',
         'title_en', 'title_th', 'body_en', 'body_th', 'hero_media_id',
@@ -15,26 +28,35 @@ class ContentSectionService extends AbstractEntityService
 
     public function listAll(): array
     {
-        return $this->db->table('website_content_sections')
-            ->orderBy('page_key', 'ASC')
-            ->orderBy('display_order', 'ASC')
-            ->orderBy('id', 'ASC')
+        return $this->db->table('website_content_sections c')
+            ->select('c.*, m.media_uid AS hero_media_uid')
+            ->join('media_assets m', 'm.id = c.hero_media_id', 'left')
+            ->orderBy('c.page_key', 'ASC')
+            ->orderBy('c.display_order', 'ASC')
+            ->orderBy('c.id', 'ASC')
             ->get()
             ->getResultArray();
     }
 
     public function getPublishedForPage(string $pageKey): array
     {
-        return $this->db->table('website_content_sections')
-            ->where(['page_key' => trim($pageKey), 'status' => 'published'])
-            ->orderBy('display_order', 'ASC')
+        return $this->db->table('website_content_sections c')
+            ->select('c.*, m.media_uid AS hero_media_uid')
+            ->join('media_assets m', 'm.id = c.hero_media_id', 'left')
+            ->where(['c.page_key' => trim($pageKey), 'c.status' => 'published'])
+            ->orderBy('c.display_order', 'ASC')
             ->get()
             ->getResultArray();
     }
 
     public function getById(int $id): ?array
     {
-        $row = $this->db->table('website_content_sections')->where('id', $id)->get()->getRowArray();
+        $row = $this->db->table('website_content_sections c')
+            ->select('c.*, m.media_uid AS hero_media_uid')
+            ->join('media_assets m', 'm.id = c.hero_media_id', 'left')
+            ->where('c.id', $id)
+            ->get()
+            ->getRowArray();
         if (! $row) return null;
         $row['version_token'] = self::versionToken($row);
         return $row;
@@ -100,7 +122,8 @@ class ContentSectionService extends AbstractEntityService
 
     public function update(int $id, array $input, int $actorId, ?string $expectedToken = null, bool $requireToken = true): array
     {
-        if (! $this->db->transBegin()) throw new \RuntimeException('Failed to start content update tx.');
+        $ownsTx = ($this->db->transDepth === 0);
+        if ($ownsTx && ! $this->db->transBegin()) throw new \RuntimeException('Failed to start content update tx.');
         try {
             $current = $this->db->query('SELECT * FROM website_content_sections WHERE id = ? FOR UPDATE', [$id])->getRowArray();
             if (! $current) throw new \RuntimeException('Content section not found.');
@@ -129,10 +152,15 @@ class ContentSectionService extends AbstractEntityService
             }
             if (array_key_exists('display_order', $input)) $data['display_order'] = max(1, (int) $input['display_order']);
             if (array_key_exists('status', $input) && in_array((string) $input['status'], ['draft', 'published'], true)) $data['status'] = (string) $input['status'];
+            if (! empty($input['clear_hero_media_id'])) {
+                $data['hero_media_id'] = null;
+            } elseif (array_key_exists('hero_media_id', $input)) {
+                $data['hero_media_id'] = ! empty($input['hero_media_id']) ? (int) $input['hero_media_id'] : null;
+            }
 
             $diff = $this->audit->diffFields($current, $data, self::MUTABLE_FIELDS);
             if ($diff['new'] === []) {
-                $this->db->transCommit();
+                if ($ownsTx) $this->db->transCommit();
                 return ['section' => $this->getById($id), 'changed' => false];
             }
             $now = AuditService::utcNow();
@@ -142,13 +170,37 @@ class ContentSectionService extends AbstractEntityService
                 'entity_type' => 'website_content_sections', 'entity_id' => (string) $current['section_code'],
                 'action' => 'update', 'old_values' => $diff['old'], 'new_values' => $diff['new'],
             ]);
-            if ($this->db->transStatus() === false || ! $this->db->transCommit()) {
+            if ($ownsTx && ($this->db->transStatus() === false || ! $this->db->transCommit())) {
                 $this->db->transRollback();
                 throw new \RuntimeException('Failed to commit content update.');
             }
             return ['section' => $this->getById($id), 'changed' => true];
         } catch (\Throwable $e) {
+            if ($ownsTx) $this->db->transRollback();
+            throw $e;
+        }
+    }
+
+    public function attachHeroMedia(int $sectionId, UploadedFile $file, int $actorId, ?string $expectedToken = null): array
+    {
+        if (! $this->db->transBegin()) {
+            throw new \RuntimeException('Failed to start content hero upload tx.');
+        }
+        $mediaSvc = new MediaStorageService($this->db);
+        $storedPath = null;
+        try {
+            $asset = $mediaSvc->storeUploadedFile($file, $actorId, 'private');
+            $storedPath = WRITEPATH . 'uploads/' . $asset['storage_key'];
+            $this->update($sectionId, ['hero_media_id' => (int) $asset['id']], $actorId, $expectedToken, $expectedToken !== null);
+            if ($this->db->transStatus() === false || ! $this->db->transCommit()) {
+                $this->db->transRollback();
+                if ($storedPath && is_file($storedPath)) unlink($storedPath);
+                throw new \RuntimeException('Failed to commit content hero upload.');
+            }
+            return $asset;
+        } catch (\Throwable $e) {
             $this->db->transRollback();
+            if ($storedPath && is_file($storedPath)) unlink($storedPath);
             throw $e;
         }
     }

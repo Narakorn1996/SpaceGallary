@@ -69,7 +69,7 @@
   <div class="eyebrow" style="margin-top:14px">Delivery</div>
   <select class="f"><option value="0">Collect at Sansai Art Space — $0.00</option><option value="quote">Insured delivery — Quote upon confirmation</option></select>
   <div class="eyebrow">Payment</div>
-  <div class="pay-cards"></div>
+  <?= $this->include('frontend/layouts/payment_methods') ?>
   <button class="btn" style="width:100%" onclick="window.location.href='<?= site_url('checkout') ?>'">Proceed to Checkout</button>
  </div></div>
 

@@ -1260,6 +1260,9 @@ let _syncInvalidatedPm = null;
 
 function renderPaymentMethodCards(container, radioName, onSelect, options) {
   if (!container) return null;
+  if (container.hasAttribute('data-db-payment-authoritative')) {
+    return null;
+  }
   const cfg = syncRuntimePaymentConfig();
   const methods = (cfg.methods || []).filter(m => m.enabled);
 

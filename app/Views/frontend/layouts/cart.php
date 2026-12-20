@@ -5,7 +5,7 @@
   <div style="font-size:11px;color:var(--stone);margin-top:10px;cursor:pointer;" onclick="openFullscreenArt()">🔍 Click image to view full screen</div>
  </div>
  <div class="r"><span class="x" onclick="pm.classList.remove('on')">×</span>
-  <div class="eyebrow">Narongchai Pratummat</div><h2 id="pmT" style="font-size:38px;margin-bottom:8px"></h2><div class="price" id="pmP" style="font-size:20px"></div>
+  <div class="eyebrow" id="pmArtist">Artist</div><h2 id="pmT" style="font-size:38px;margin-bottom:8px"></h2><div class="price" id="pmP" style="font-size:20px"></div>
   <table id="pmTb"></table>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
     <button class="btn" id="pmB">Add to cart</button>
@@ -32,7 +32,7 @@
   <div class="eyebrow" style="margin-top:14px">Delivery</div>
   <select class="f"><option value="0">Collect at Sansai Art Space — $0.00</option><option value="quote">Insured delivery — Quote on confirmation</option><option value="quote">International shipping — Quote on confirmation</option></select>
   <div class="eyebrow">Payment</div>
-  <div class="pay-cards"></div>
+  <?= $this->include('frontend/layouts/payment_methods') ?>
   <button class="btn" style="width:100%" onclick="window.location.href='<?= site_url('checkout') ?>'">Proceed to Checkout</button>
  </div></div>
 

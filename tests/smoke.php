@@ -96,7 +96,9 @@ try {
     $redirect('frontend/index.html', '');
     foreach (Config\SitePages::FRONTEND as $page => [$path]) {
         $redirect("$page.html", $path);
-        if ($page !== 'demo-settings') {
+        if (in_array($page, ['wine', 'wine-detail'], true)) {
+            $get($path, 404);
+        } elseif ($page !== 'demo-settings') {
             $checkPage($path, $page);
         }
     }

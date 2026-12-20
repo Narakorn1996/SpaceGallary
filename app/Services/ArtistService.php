@@ -62,6 +62,11 @@ class ArtistService
             'ordered'     => false,
             'code_prefix' => '',
         ],
+        'artist_awards' => [
+            'fields'      => ['year_label', 'name', 'organization', 'description', 'display_order'],
+            'ordered'     => true,
+            'code_prefix' => 'aw',
+        ],
     ];
 
     public function __construct(?ConnectionInterface $db = null)
@@ -812,6 +817,46 @@ class ArtistService
         }
         $artist['videos'] = $vid->orderBy('display_order', 'ASC')->orderBy('id', 'ASC')->get()->getResultArray();
         $artist['social_links'] = $this->db->table('artist_social_links')->where('artist_id', $id)->orderBy('id', 'ASC')->get()->getResultArray();
+
+        // Awards (check privilege metadata first so missing grant never poisons an open transaction!)
+        $awardsAllowed = false;
+        try {
+            $dbName = $this->db->getDatabase();
+            $privRow = $this->db->query(
+                "SELECT COUNT(*) AS c FROM information_schema.TABLE_PRIVILEGES WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'artist_awards' AND PRIVILEGE_TYPE = 'SELECT'",
+                [$dbName]
+            )->getRowArray();
+            $awardsAllowed = ((int) ($privRow['c'] ?? 0)) > 0;
+        } catch (\Throwable $e) {
+            $awardsAllowed = false;
+        }
+        if ($awardsAllowed) {
+            $artist['awards'] = $this->db->table('artist_awards')->where('artist_id', $id)->orderBy('display_order', 'ASC')->orderBy('id', 'ASC')->get()->getResultArray();
+            $artist['awards_grant_ready'] = true;
+        } else {
+            $artist['awards'] = [];
+            $artist['awards_grant_ready'] = false;
+        }
+
+        // Derived Current Exhibitions (read-only from Exhibition Management)
+        try {
+            $artist['current_exhibitions'] = $this->db->table('exhibitions e')
+                ->distinct()
+                ->select('e.id, e.exhibition_code, e.title_en, e.venue, e.date_range_label, e.is_published, e.currently_exhibiting')
+                ->join('exhibition_artworks ea', 'ea.exhibition_id = e.id', 'left')
+                ->join('artworks aw', 'aw.id = ea.artwork_id', 'left')
+                ->where('e.is_published', 1)
+                ->where('e.currently_exhibiting', 1)
+                ->groupStart()
+                    ->where('e.lead_artist_id', $id)
+                    ->orWhere('aw.artist_id', $id)
+                ->groupEnd()
+                ->orderBy('e.display_order', 'ASC')
+                ->get()
+                ->getResultArray();
+        } catch (\Throwable $e) {
+            $artist['current_exhibitions'] = [];
+        }
 
         return $artist;
     }

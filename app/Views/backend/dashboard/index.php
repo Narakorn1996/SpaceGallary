@@ -1,32 +1,18 @@
 <?= $this->extend('backend/layouts/main') ?>
+<?php
+$can = static function (string $perm) use ($isSuperAdmin, $permissions): bool {
+    return ! empty($isSuperAdmin) || in_array($perm, $permissions ?? [], true);
+};
+$shopArtists = (int) ($kpis['shopArtistsCount'] ?? 0);
+$wineEnabled = ! empty($kpis['wineEnabled']);
+?>
 <?= $this->section('head') ?>
-<meta charset="UTF-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard - The Space Admin</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans+Thai:wght@300;400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="<?= base_url('assets/admin/css/admin-style.css') ?>">
   <style>
-    .brand-mark {
-      width: 28px;
-      height: 28px;
-      border: 1.5px solid #fff;
-      border-radius: 50% 50% 0 0;
-      position: relative;
-      display: inline-block;
-      margin-right: 10px;
-    }
-
-    .brand-mark:after {
-      content: "";
-      position: absolute;
-      left: 6px;
-      right: 6px;
-      bottom: -1.5px;
-      height: 10px;
-      border: 1.5px solid #fff;
-      border-bottom: 0;
-    }
-
     .action-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -65,6 +51,18 @@
       box-shadow: 0 6px 12px rgba(0, 0, 0, 0.06);
     }
 
+    .action-btn--disabled {
+      opacity: 0.65;
+      background: #FAF8F3;
+      cursor: default;
+    }
+
+    .action-btn--disabled:hover {
+      border-color: var(--border-color);
+      transform: none;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+    }
+
     .status-pill {
       padding: 4px 8px;
       border-radius: 4px;
@@ -87,9 +85,21 @@
       background: #FFF8E1;
       color: #F57F17;
     }
+
+    .art-thumb-placeholder {
+      width: 44px;
+      height: 44px;
+      border-radius: 3px;
+      border: 1px solid #DDD5C6;
+      background: #FAF8F3;
+      color: #8C8A85;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 600;
+    }
   </style>
-  <script src="<?= base_url('assets/js/data.js') ?>"></script>
-  <script src="<?= base_url('assets/js/main.js') ?>"></script>
   <script src="<?= base_url('assets/admin/js/admin-main.js') ?>" defer></script>
 <?= $this->endSection() ?>
 
@@ -97,77 +107,90 @@
 <div class="content">
 <?= $this->include('backend/layouts/header') ?>
 
-    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--border-color);padding-bottom:12px;margin-bottom:24px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--border-color);padding-bottom:12px;margin-bottom:24px;flex-wrap:wrap;gap:8px;">
       <h3 style="margin:0;border:none;padding:0;">ภาพรวมระบบแกลเลอรี (Gallery Dashboard)</h3>
-      <span style="font-size:13px;color:#8C8A85;">Space No. 01: Sansai Art Space, Chiang Mai</span>
+      <span style="font-size:13px;color:#8C8A85;">Space No. 01: Sansai Art Space, Chiang Mai · Authoritative MariaDB</span>
+    </div>
+
+    <!-- P0 Module Status Summary Bar -->
+    <div id="dashP0SummaryBar" style="background:#FAF8F3;border:1px solid #DDD5C6;border-radius:6px;padding:14px 18px;margin-bottom:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <strong style="font-size:13px;color:#4A2E22;">Live P0 Content Metrics (MariaDB)</strong>
+        <span style="font-size:11px;color:#8C8A85;">Currency: <?= esc((string) ($kpis['currency'] ?? 'USD')) ?> · Orders &amp; Manual Payments: Deferred / P1 Disabled</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;font-size:12px;">
+        <div><span style="color:#8C8A85;">Artists (Active / Pub):</span> <strong><?= esc((string) ($kpis['artistsTotal'] ?? 0)) ?> / <?= esc((string) ($kpis['artistsPublished'] ?? 0)) ?></strong></div>
+        <div><span style="color:#8C8A85;">Artworks (Total / Shop):</span> <strong><?= esc((string) ($kpis['artworksTotal'] ?? 0)) ?> / <?= esc((string) ($kpis['artworksInShop'] ?? 0)) ?></strong></div>
+        <div><span style="color:#8C8A85;">Exhibitions (Pub / Live):</span> <strong><?= esc((string) ($kpis['exhPublished'] ?? 0)) ?> / <?= esc((string) ($kpis['exhCurrent'] ?? 0)) ?></strong></div>
+        <div><span style="color:#8C8A85;">Spaces (Total / Pub):</span> <strong><?= esc((string) ($kpis['spacesTotal'] ?? 0)) ?> / <?= esc((string) ($kpis['spacesPublished'] ?? 0)) ?></strong></div>
+        <div><span style="color:#8C8A85;">Journal (Total / Pub):</span> <strong><?= esc((string) ($kpis['journalTotal'] ?? 0)) ?> / <?= esc((string) ($kpis['journalPublished'] ?? 0)) ?></strong></div>
+        <div><span style="color:#8C8A85;">Wine Mode:</span> <strong><?= $wineEnabled ? 'ON' : 'OFF (Fail-Closed)' ?></strong></div>
+      </div>
     </div>
 
     <!-- 4 Stats Cards -->
-    <div id="dashOrderMetricsBar" style="background:#FAF8F3;border:1px solid #DDD5C6;border-radius:6px;padding:14px 18px;margin-bottom:20px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-        <strong style="font-size:13px;color:#4A2E22;">Order &amp; Manual Payment Prototype Metrics (USD)</strong>
-        <span style="font-size:11px;color:#8C8A85;">Manual / simulated prototype totals — not externally verified financial transactions</span>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;font-size:12px;">
-        <div><span style="color:#8C8A85;">Total Enquiries:</span> <strong id="dmTotalEnq">0</strong></div>
-        <div><span style="color:#8C8A85;">New Enquiries:</span> <strong id="dmNewEnq">0</strong></div>
-        <div><span style="color:#8C8A85;">Active Orders:</span> <strong id="dmActiveOrders">0</strong></div>
-        <div><span style="color:#8C8A85;">Reserved Artworks:</span> <strong id="dmReservedArts">0</strong></div>
-        <div><span style="color:#8C8A85;">Confirmed Sales:</span> <strong id="dmConfirmedSales">$0.00</strong></div>
-        <div><span style="color:#8C8A85;">Outstanding:</span> <strong id="dmOutstanding">$0.00</strong></div>
-        <div><span style="color:#8C8A85;">Recorded Payments:</span> <strong id="dmRecordedPay">$0.00</strong></div>
-        <div><span style="color:#8C8A85;">Recorded Refunds:</span> <strong id="dmRecordedRefund">$0.00</strong></div>
-        <div><span style="color:#8C8A85;">Net Payments:</span> <strong id="dmNetPay">$0.00</strong></div>
-      </div>
-    </div>
     <div class="card-container">
       <div class="card">
-        <h4>Confirmed Sales (Prototype USD)</h4>
-        <div class="number" id="dashConfirmedSales" style="color:var(--primary-btn);">$0.00</div>
-        <small id="dashSalesMeta" style="color:#8C8A85;">Net Recorded: $0.00 · Active Orders: 0</small>
+        <h4>Confirmed Sales (USD)</h4>
+        <div class="number" style="font-size:20px;color:#8C8A85;padding-top:6px;">Deferred / P1 Disabled</div>
+        <small style="color:#8C8A85;">Orders &amp; manual payments pending Phase 05C</small>
       </div>
       <div class="card">
         <h4>ผลงานศิลปะในระบบ</h4>
-        <div class="number" id="dashTotalArt">13</div>
-        <small id="dashArtistMeta" style="color:#2E7D32;">● 1 Published Artist</small>
+        <div class="number" id="dashTotalArt"><?= esc((string) ($kpis['artworksTotal'] ?? 0)) ?></div>
+        <small id="dashArtistMeta" style="color:#2E7D32;">● <?= esc((string) $shopArtists) ?> Published Shop Artist<?= $shopArtists === 1 ? '' : 's' ?></small>
       </div>
       <div class="card">
         <h4>นิทรรศการ (Exhibitions)</h4>
-        <div class="number" id="dashTotalExh">2</div>
-        <small id="dashExhMeta" style="color:#9C4A24;">● 1 Currently Exhibiting</small>
+        <div class="number" id="dashTotalExh"><?= esc((string) ($kpis['exhTotal'] ?? 0)) ?></div>
+        <small id="dashExhMeta" style="color:#9C4A24;">● <?= esc((string) ($kpis['exhCurrent'] ?? 0)) ?> Currently Exhibiting</small>
       </div>
       <div class="card">
-        <h4>Customers &amp; Subscribers (Prototype)</h4>
-        <div class="number" id="dashTotalCust">0</div>
-        <small id="dashCustMeta" style="color:#8C8A85;">Active: 0 · Subscribers: 0 · Collectors: 0</small>
+        <h4>Customers &amp; Subscribers</h4>
+        <div class="number" style="font-size:20px;color:#8C8A85;padding-top:6px;">Deferred / P1 Disabled</div>
+        <small style="color:#8C8A85;">Customer master &amp; PDPA consent pending Phase 05C</small>
       </div>
     </div>
 
-    <!-- Quick Shortcuts -->
+    <!-- Quick Shortcuts (RBAC-aware CI4 routes) -->
     <h4 style="margin:28px 0 12px 0;font-size:14px;color:var(--text-main);text-transform:uppercase;letter-spacing:.05em;">คำสั่งด่วน (Quick Actions)</h4>
     <div class="action-grid">
+      <?php if ($can('artworks.read')): ?>
       <a href="<?= site_url('backend/artworks') ?>" class="action-btn">
         <span style="font-size:24px;">🎨</span>
         <div>
-          <div style="font-size:14px;font-weight:600;">เพิ่มผลงานศิลปะ</div>
-          <small style="color:#8C8A85;">อัปโหลดภาพ & วิดีโอ</small>
+          <div style="font-size:14px;font-weight:600;">จัดการผลงานศิลปะ</div>
+          <small style="color:#8C8A85;">ข้อมูลผลงาน &amp; ราคา USD/TBC</small>
         </div>
       </a>
-      <a href="<?= site_url('backend/customers') ?>" class="action-btn">
-        <span style="font-size:24px;">👥</span>
+      <?php endif ?>
+      <?php if ($can('artists.read')): ?>
+      <a href="<?= site_url('backend/artists') ?>" class="action-btn">
+        <span style="font-size:24px;">👤</span>
         <div>
-          <div style="font-size:14px;font-weight:600;">รายชื่อลูกค้า & นักสะสม</div>
-          <small style="color:#8C8A85;">ประวัติซื้อ & e-Tax</small>
+          <div style="font-size:14px;font-weight:600;">จัดการศิลปิน</div>
+          <small style="color:#8C8A85;">โปรไฟล์ &amp; สื่อศิลปิน</small>
         </div>
       </a>
-      <a href="<?= site_url('wine') ?>" target="_blank" class="action-btn">
+      <?php endif ?>
+      <?php if ($can('spaces.read')): ?>
+      <a href="<?= site_url('backend/spaces') ?>" class="action-btn">
+        <span style="font-size:24px;">🏛️</span>
+        <div>
+          <div style="font-size:14px;font-weight:600;">จัดการพื้นที่แกลเลอรี</div>
+          <small style="color:#8C8A85;">Spaces &amp; Sansai</small>
+        </div>
+      </a>
+      <?php else: ?>
+      <div class="action-btn action-btn--disabled">
         <span style="font-size:24px;">🍷</span>
         <div>
-          <div style="font-size:14px;font-weight:600;">สต็อกไวน์ในห้องบ่ม</div>
-          <small style="color:#8C8A85;">ตรวจสอบขวด & โควตา</small>
+          <div style="font-size:14px;font-weight:600;">Wine Mode</div>
+          <small style="color:#8C8A85;">Deferred / Disabled</small>
         </div>
-      </a>
-      <a href="<?= site_url('') ?>" target="_blank" class="action-btn">
+      </div>
+      <?php endif ?>
+      <a href="<?= site_url('') ?>" target="_blank" rel="noopener" class="action-btn">
         <span style="font-size:24px;">🌐</span>
         <div>
           <div style="font-size:14px;font-weight:600;">เปิดเว็บไซต์หน้าบ้าน</div>
@@ -176,10 +199,12 @@
       </a>
     </div>
 
-    <!-- Recent Artworks Table -->
+    <!-- Recent Artworks Table (Server-Rendered from MariaDB ArtworkModel) -->
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:32px;">
       <h4 style="margin:0;font-size:16px;color:var(--text-main);">ผลงานศิลปะล่าสุดในคอลเลกชัน (Latest Artworks)</h4>
-      <a href="<?= site_url('backend/artworks') ?>" style="font-size:13px;color:var(--primary-btn);text-decoration:none;font-weight:600;">จัดการผลงานทั้งหมด 13 ชิ้น →</a>
+      <?php if ($can('artworks.read')): ?>
+      <a href="<?= site_url('backend/artworks') ?>" style="font-size:13px;color:var(--primary-btn);text-decoration:none;font-weight:600;">จัดการผลงานทั้งหมด <?= esc((string) ($kpis['artworksTotal'] ?? 0)) ?> ชิ้น →</a>
+      <?php endif ?>
     </div>
 
     <table>
@@ -189,82 +214,53 @@
           <th>รหัส</th>
           <th>ชื่อภาพ (อังกฤษ / ไทย)</th>
           <th>ซีรีส์ (Theme)</th>
-          <th>ขนาด & เทคนิค</th>
+          <th>ขนาด &amp; เทคนิค</th>
           <th>ราคา</th>
           <th>สถานะ</th>
         </tr>
       </thead>
-      <tbody id="dashArtTableBody"></tbody>
+      <tbody id="dashArtTableBody">
+        <?php if (empty($latestArtworks)): ?>
+          <tr>
+            <td colspan="7" style="text-align:center;color:#8C8A85;padding:24px;">ยังไม่มีผลงานศิลปะในฐานข้อมูล</td>
+          </tr>
+        <?php else: ?>
+          <?php foreach ($latestArtworks as $w): ?>
+            <?php
+              $stRaw = strtolower((string) ($w['status'] ?? 'available'));
+              $pillClass = match ($stRaw) {
+                  'available' => 'status-avail',
+                  'sold'      => 'status-sold',
+                  default     => 'status-pending',
+              };
+              $priceLabel = (! empty($w['is_price_tbc']) || $w['price_usd'] === null || $w['price_usd'] === '')
+                  ? 'Price on request'
+                  : '$' . number_format((float) $w['price_usd'], 2);
+            ?>
+            <tr>
+              <td style="width:50px;">
+                <?php if (! empty($w['media_uid'])): ?>
+                  <img src="<?= esc(site_url('media/' . $w['media_uid']), 'attr') ?>" alt="<?= esc((string) ($w['title_en'] ?? ''), 'attr') ?>" style="width:44px;height:44px;object-fit:cover;border-radius:3px;border:1px solid #ddd;">
+                <?php else: ?>
+                  <div class="art-thumb-placeholder"><?= esc((string) ($w['artwork_code'] ?? 'ART')) ?></div>
+                <?php endif ?>
+              </td>
+              <td style="font-weight:600;"><?= esc((string) ($w['artwork_code'] ?? '')) ?></td>
+              <td>
+                <strong><?= esc((string) ($w['title_en'] ?? '')) ?></strong>
+                <?php if (! empty($w['title_th'])): ?>
+                  <br><small style="color:#777;"><?= esc((string) $w['title_th']) ?></small>
+                <?php endif ?>
+              </td>
+              <td><?= esc((string) ($w['series_theme'] ?? '—')) ?></td>
+              <td><small><?= esc((string) ($w['medium_tech'] ?? '—')) ?><br><?= esc((string) ($w['dimensions'] ?? '—')) ?></small></td>
+              <td style="font-weight:600;"><?= esc($priceLabel) ?></td>
+              <td><span class="status-pill <?= esc($pillClass, 'attr') ?>"><?= esc(ucfirst($stRaw)) ?></span></td>
+            </tr>
+          <?php endforeach ?>
+        <?php endif ?>
+      </tbody>
     </table>
 
   </div>
-
-  <script>
-    // Populate Artworks Table from data.js
-    if (typeof works !== 'undefined' && Array.isArray(works)) {
-      document.getElementById('dashTotalArt').textContent = works.length;
-      const tbody = document.getElementById('dashArtTableBody');
-      const recent = works.slice(0, 5);
-      tbody.innerHTML = recent.map(w => `
-        <tr>
-          <td style="width:50px;"><img src="${w.img}" style="width:44px;height:44px;object-fit:cover;border-radius:3px;border:1px solid #ddd;"></td>
-          <td style="font-weight:600;">${w.id}</td>
-          <td><strong>${w.t}</strong><br><small style="color:#777;">${w.th}</small></td>
-          <td>${w.ser}</td>
-          <td><small>${w.tech}<br>${w.s}</small></td>
-          <td style="font-weight:600;">${typeof w.p === 'number' ? '$' + w.p.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : w.p}</td>
-          <td><span class="status-pill ${w.st === 'Available' ? 'status-avail' : 'status-sold'}">${w.st}</span></td>
-        </tr>
-      `).join('');
-    }
-
-    const dashWineEl = document.getElementById('dashTotalWine');
-    if (typeof wines !== 'undefined' && Array.isArray(wines) && dashWineEl) {
-      dashWineEl.textContent = wines.length;
-    }
-
-    // Authoritative Customer Metrics (no hardcoded 18 offset)
-    try {
-      if (window.THE_SPACE_CUSTOMER_SERVICE) {
-        const cm = window.THE_SPACE_CUSTOMER_SERVICE.getDashboardCustomerMetrics();
-        document.getElementById('dashTotalCust').textContent = String(cm.totalCustomers);
-        document.getElementById('dashCustMeta').textContent = `Active: ${cm.activeCustomers} · Subscribers: ${cm.newsletterSubscribers} · Collectors: ${cm.collectors} · VIP: ${cm.vipCustomers}`;
-      }
-    } catch (e) {
-      document.getElementById('dashTotalCust').textContent = 'ERR';
-      document.getElementById('dashCustMeta').textContent = 'Customer Master integrity error';
-    }
-  </script>
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      if (!window.THE_SPACE_CATALOG_SERVICE) return;
-      const cat = window.THE_SPACE_CATALOG_SERVICE.getCatalog();
-      const eligible = window.THE_SPACE_CATALOG_SERVICE.getEligibleShopArtists(cat);
-      const activeExh = (cat.exhibitions || []).filter(e => e.published && e.currentlyExhibiting);
-      const artEl = document.getElementById('dashTotalArt');
-      const artMeta = document.getElementById('dashArtistMeta');
-      const exhEl = document.getElementById('dashTotalExh');
-      const exhMeta = document.getElementById('dashExhMeta');
-      const shopWorks = window.THE_SPACE_CATALOG_SERVICE.getShopArtworks(cat);
-      if (artEl) artEl.textContent = String(shopWorks.length);
-      if (artMeta) artMeta.textContent = `● ${eligible.length} Published Shop Artist${eligible.length === 1 ? '' : 's'}`;
-      if (exhEl) exhEl.textContent = String(cat.exhibitions.length);
-      if (exhMeta) exhMeta.textContent = `● ${activeExh.length} Currently Exhibiting`;
-      if (window.THE_SPACE_ORDER_SERVICE) {
-        const m = window.THE_SPACE_ORDER_SERVICE.getDashboardMetrics();
-        const fmtC = window.THE_SPACE_ORDER_SERVICE.formatCents;
-        if (document.getElementById('dashConfirmedSales')) document.getElementById('dashConfirmedSales').textContent = fmtC(m.confirmedSalesCents);
-        if (document.getElementById('dashSalesMeta')) document.getElementById('dashSalesMeta').textContent = `Net Recorded: ${fmtC(m.netRecordedPaymentsCents)} · Active Orders: ${m.activeOrders}`;
-        if (document.getElementById('dmTotalEnq')) document.getElementById('dmTotalEnq').textContent = String(m.totalEnquiries);
-        if (document.getElementById('dmNewEnq')) document.getElementById('dmNewEnq').textContent = String(m.newEnquiries);
-        if (document.getElementById('dmActiveOrders')) document.getElementById('dmActiveOrders').textContent = String(m.activeOrders);
-        if (document.getElementById('dmReservedArts')) document.getElementById('dmReservedArts').textContent = String(m.reservedArtworks);
-        if (document.getElementById('dmConfirmedSales')) document.getElementById('dmConfirmedSales').textContent = fmtC(m.confirmedSalesCents);
-        if (document.getElementById('dmOutstanding')) document.getElementById('dmOutstanding').textContent = fmtC(m.outstandingBalancesCents);
-        if (document.getElementById('dmRecordedPay')) document.getElementById('dmRecordedPay').textContent = fmtC(m.recordedPaymentsCents);
-        if (document.getElementById('dmRecordedRefund')) document.getElementById('dmRecordedRefund').textContent = fmtC(m.recordedRefundsCents);
-        if (document.getElementById('dmNetPay')) document.getElementById('dmNetPay').textContent = fmtC(m.netRecordedPaymentsCents);
-      }
-    });
-  </script>
 <?= $this->endSection() ?>

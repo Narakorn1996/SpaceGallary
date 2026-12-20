@@ -19,10 +19,22 @@ class Settings extends BaseController
     public function save(): RedirectResponse
     {
         $actorId = (int) session('admin_user_id');
-        $token = trim((string) $this->request->getPost('expected_version_token'));
+        $post    = (array) $this->request->getPost();
+        $token   = trim((string) ($post['expected_version_token'] ?? ''));
+
         try {
-            $res = (new WebsiteSettingsService())->updateConfig((array) $this->request->getPost(), $actorId, $token !== '' ? $token : null, true);
-            return redirect()->to(site_url('backend/settings'))->with('success', $res['changed'] ? 'บันทึกการตั้งค่าเว็บไซต์แล้ว' : 'ไม่มีการเปลี่ยนแปลงข้อมูล');
+            $res = (new WebsiteSettingsService())->updateConfig($post, $actorId, $token !== '' ? $token : null, true);
+            $section = (string) ($post['settings_section'] ?? 'all');
+            $msg = match (true) {
+                ! $res['changed']           => 'ไม่มีการเปลี่ยนแปลงข้อมูล',
+                $section === 'reset_wine'   => 'รีเซ็ตการตั้งค่า Wine Mode เป็นค่าเริ่มต้นแล้ว',
+                $section === 'reset_payment'=> 'รีเซ็ตการตั้งค่า Payment Methods เป็นค่าเริ่มต้นแล้ว',
+                $section === 'social'       => 'บันทึกการตั้งค่า Social Media แล้ว',
+                $section === 'payment'      => 'บันทึกการตั้งค่า Payment Methods แล้ว',
+                default                     => 'บันทึกการตั้งค่าเว็บไซต์แล้ว',
+            };
+
+            return redirect()->to(site_url('backend/settings'))->with('success', $msg);
         } catch (\Throwable $e) {
             return redirect()->back()->withInput()->with('error', $e->getMessage());
         }

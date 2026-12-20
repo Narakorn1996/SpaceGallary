@@ -1,58 +1,131 @@
 <?= $this->extend('frontend/layouts/main') ?>
 <?= $this->section('head') ?>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Shop — The Space</title>
+<title>Shop — The Collected Space</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans+Thai:wght@300;400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?= base_url('assets/css/style.css') ?>">
+<style>
+  .shop-card { background:var(--white); border:1px solid #d9d0bf; padding:16px; display:flex; flex-direction:column; justify-content:space-between; }
+  .shop-card-img { width:100%; aspect-ratio:4/5; background:var(--paper); overflow:hidden; display:flex; align-items:center; justify-content:center; margin-bottom:12px; cursor:pointer; }
+  .shop-card-img img { width:100%; height:100%; object-fit:cover; display:block; }
+  .shop-badge { display:inline-block; font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; padding:3px 7px; border-radius:3px; border:1px solid #cfc5b3; color:#4A2E22; background:#FAF8F3; margin-bottom:6px; }
+  .shop-badge-sold { background:#FDF2F2; color:#8E2B26; border-color:#F5C2C2; }
+  .shop-badge-reserved { background:#FFF8E1; color:#9C4A24; border-color:#FFE082; }
+  .shop-badge-avail { background:#E8F5E9; color:#2E7D32; border-color:#A5D6A7; }
+</style>
 <?= $this->endSection() ?>
 
 <?= $this->section('content') ?>
-<section class="page on" id="shop">
+<?php
+  $artworks     = $dbArtworks ?? [];
+  $artists      = array_values(array_filter($dbArtists ?? [], static fn ($a) => ! empty($a['show_in_shop'])));
+  $activeArtist = trim((string) ($filterArtist ?? ''));
+  $selectedObj  = null;
+  foreach ($artists as $a) {
+      if (($a['slug'] ?? '') === $activeArtist) {
+          $selectedObj = $a;
+          break;
+      }
+  }
+?>
+<section class="page on" id="shop" data-db-authoritative="1">
 <div class="wrap">
- <div class="eyebrow">Shop · Sansai Art Space</div>
+ <div class="eyebrow">Shop · The Collected Space</div>
  <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;">
-  <h2 id="shop-heading" style="margin:0;">Works by Narongchai Pratummat</h2>
-  <a id="shop-artist-about-link" href="<?= site_url('artist') ?>?artist=narongchai-pratummat" style="font-size:13px;color:var(--teak);text-decoration:underline;font-weight:500;">About Narongchai Pratummat →</a>
+  <h2 id="shop-heading" style="margin:0;"><?= $selectedObj ? 'Works by ' . esc((string) $selectedObj['name_en']) : 'Original Works' ?></h2>
+  <?php if ($selectedObj): ?>
+    <a id="shop-artist-about-link" href="<?= site_url('artists/' . rawurlencode((string) $selectedObj['slug'])) ?>" style="font-size:13px;color:var(--teak);text-decoration:underline;font-weight:500;">About <?= esc((string) $selectedObj['name_en']) ?> →</a>
+  <?php endif; ?>
  </div>
- <p class="lead" style="font-size:16px">Original works on display at Sansai Art Space. Each work comes with a certificate of authenticity. Collect from the gallery or choose insured delivery.</p><br>
- <div class="filters" id="shop-artist-selector" style="display:none;margin-bottom:10px;"></div>
- <div id="shop-artist-profile" style="display:none;background:var(--white);border:1px solid #d9d0bf;padding:14px 18px;margin-bottom:16px;font-size:13.5px;line-height:1.5;"></div>
- <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
-  <div class="filters" id="sF" style="margin:0;"></div>
-  <label style="font-size:12.5px;color:#6b625b;display:flex;align-items:center;gap:6px;cursor:pointer;">
-    <input type="checkbox" id="shop-exhibiting-toggle"> Currently Exhibiting Only
-  </label>
+ <p class="lead" style="font-size:16px">Original works on display at The Collected Space. Each work comes with a certificate of authenticity. Collect from the gallery or choose insured delivery.</p><br>
+
+ <?php if ($artists !== []): ?>
+   <div class="filters" id="shop-artist-selector" style="margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap;">
+     <a href="<?= site_url('shop') ?>" class="btn <?= $activeArtist === '' ? '' : 'ghost' ?>" style="padding:7px 14px;font-size:11px;text-decoration:none;">All Artists</a>
+     <?php foreach ($artists as $a): ?>
+       <a href="<?= site_url('shop?artist=' . rawurlencode((string) $a['slug'])) ?>" class="btn <?= $activeArtist === ($a['slug'] ?? '') ? '' : 'ghost' ?>" style="padding:7px 14px;font-size:11px;text-decoration:none;"><?= esc((string) $a['name_en']) ?></a>
+     <?php endforeach; ?>
+   </div>
+ <?php endif; ?>
+
+ <div class="g3" id="sList" data-db-authoritative="1">
+  <?php if ($artworks === []): ?>
+    <div style="grid-column:1 / -1;background:var(--white);border:1px solid #d9d0bf;padding:32px;text-align:center;">
+      <p class="note" style="margin:0;">No published artworks are currently available in this selection.</p>
+    </div>
+  <?php else: ?>
+    <?php foreach ($artworks as $aw):
+      $isTbc   = ! empty($aw['is_price_tbc']) || $aw['price_usd'] === null || $aw['price_usd'] === '';
+      $priceLabel = $isTbc ? 'Price on request' : ('$' . number_format((float) $aw['price_usd'], 2) . ' USD');
+      $stRaw   = strtolower((string) ($aw['status'] ?? 'available'));
+      $stLabel = match ($stRaw) {
+          'sold'        => 'Sold',
+          'reserved'    => 'Reserved',
+          'inquire'     => 'Enquire',
+          'not_for_sale'=> 'Not for sale',
+          default       => 'Available',
+      };
+      $stClass = match ($stRaw) {
+          'sold'     => 'shop-badge-sold',
+          'reserved' => 'shop-badge-reserved',
+          default    => 'shop-badge-avail',
+      };
+      $imgSrc = ! empty($aw['main_media_uid']) ? site_url('media/' . rawurlencode((string) $aw['main_media_uid'])) : '';
+    ?>
+      <article class="shop-card"
+        data-aw-id="<?= (int) $aw['id'] ?>"
+        data-aw-code="<?= esc((string) ($aw['artwork_code'] ?? ''), 'attr') ?>"
+        data-aw-title="<?= esc((string) $aw['title_en'], 'attr') ?>"
+        data-aw-artist="<?= esc((string) ($aw['artist_name_en'] ?? ''), 'attr') ?>"
+        data-aw-price="<?= esc($priceLabel, 'attr') ?>"
+        data-aw-status="<?= esc($stLabel, 'attr') ?>"
+        data-aw-medium="<?= esc((string) ($aw['medium_en'] ?? ''), 'attr') ?>"
+        data-aw-dimensions="<?= esc((string) ($aw['dimensions_label'] ?? ''), 'attr') ?>"
+        data-aw-year="<?= esc((string) ($aw['year_label'] ?? ''), 'attr') ?>"
+        data-aw-img="<?= esc($imgSrc, 'attr') ?>">
+        <div>
+          <div class="shop-card-img js-open-artwork">
+            <?php if ($imgSrc !== ''): ?>
+              <img src="<?= esc($imgSrc) ?>" alt="<?= esc((string) $aw['title_en']) ?>" loading="lazy">
+            <?php else: ?>
+              <span style="font-size:12px;color:#8C8A85;">Artwork Image</span>
+            <?php endif; ?>
+          </div>
+          <span class="shop-badge <?= $stClass ?>"><?= esc($stLabel) ?></span>
+          <?php if (! empty($aw['artist_name_en'])): ?>
+            <div class="eyebrow" style="margin:2px 0;">
+              <a href="<?= site_url('artists/' . rawurlencode((string) ($aw['artist_slug'] ?? ''))) ?>" style="color:inherit;text-decoration:none;"><?= esc((string) $aw['artist_name_en']) ?></a>
+            </div>
+          <?php endif; ?>
+          <h3 style="margin:4px 0 6px;font-size:22px;font-weight:400;font-family:'Cormorant Garamond',serif;"><?= esc((string) $aw['title_en']) ?></h3>
+          <?php if (! empty($aw['medium_en']) || ! empty($aw['dimensions_label'])): ?>
+            <div style="font-size:12.5px;color:#6b625b;margin-bottom:8px;"><?= esc(implode(' · ', array_filter([$aw['medium_en'] ?? '', $aw['dimensions_label'] ?? '']))) ?></div>
+          <?php endif; ?>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;border-top:1px solid #eee8dc;padding-top:10px;">
+          <strong style="font-size:14px;color:var(--teak);"><?= esc($priceLabel) ?></strong>
+          <button type="button" class="btn ghost js-open-artwork" style="padding:6px 12px;font-size:11px;">Details</button>
+        </div>
+      </article>
+    <?php endforeach; ?>
+  <?php endif; ?>
  </div>
- <div class="g3" id="sList"></div>
- <p class="note" id="shop-footer-note">English titles are working translations of the artist's Thai titles. Prices on request; confirm availability with the gallery. <span id="shop-copyright-note">Image credits are provided where available.</span></p>
+ <p class="note" id="shop-footer-note">Prices on request where marked; confirm availability with the gallery.</p>
 </div>
 </section>
 
-
 <!-- product modal -->
-<div class="modal" id="pm" role="dialog" aria-modal="true" aria-labelledby="pmT" onclick="if(event.target===this && typeof closeArtModal==='function')closeArtModal()"><div class="box">
+<div class="modal" id="pm" role="dialog" aria-modal="true" aria-labelledby="pmT" onclick="if(event.target===this)this.classList.remove('on')"><div class="box">
  <div class="l" style="display:flex;flex-direction:column;align-items:center;justify-content:center;">
-  <img id="pmC" style="max-width:100%;max-height:70vh;box-shadow:0 14px 30px rgba(40,25,15,.3);cursor:zoom-in;" onclick="openFullscreenArt()" title="Click to view full screen">
-  <div id="pmZoomHint" style="font-size:11px;color:var(--stone);margin-top:10px;cursor:pointer;" onclick="openFullscreenArt()">🔍 Click image to view full screen</div>
+  <img id="pmC" style="max-width:100%;max-height:70vh;box-shadow:0 14px 30px rgba(40,25,15,.3);" alt="Artwork">
  </div>
- <div class="r"><span class="x" role="button" tabindex="0" aria-label="Close artwork details" onclick="if(typeof closeArtModal==='function')closeArtModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();if(typeof closeArtModal==='function')closeArtModal();}">×</span>
-  <div class="eyebrow" id="pmArtist">Artist</div><h2 id="pmT" style="font-size:38px;margin-bottom:8px"></h2><div class="price" id="pmP" style="font-size:20px"></div>
-  <table id="pmTb"></table>
+ <div class="r"><span class="x" role="button" tabindex="0" aria-label="Close artwork details" onclick="document.getElementById('pm').classList.remove('on')">×</span>
+  <div class="eyebrow" id="pmArtist">Artist</div><h2 id="pmT" style="font-size:34px;margin-bottom:8px"></h2><div class="price" id="pmP" style="font-size:20px;margin-bottom:12px;"></div>
+  <table id="pmTb" style="width:100%;font-size:13.5px;margin-bottom:16px;"></table>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
-    <button class="btn" id="pmB">Add to cart</button>
-    <button class="btn ghost" id="pmEnquireBtn" onclick="if(window.currentOpenArtId){window.location.href='<?= site_url('enquiry') ?>?id='+window.currentOpenArtId;}else{window.location.href='<?= site_url('enquiry') ?>';}">Enquire</button>
-    <button class="btn ghost" id="pmVideoBtn" onclick="openCurrentArtVideo()">▶ Watch Video</button>
+    <a class="btn" id="pmEnquireBtn" href="<?= site_url('enquiry') ?>">Enquire</a>
   </div>
   <p class="note">Shown at Sansai Art Space. View in person by appointment.</p></div></div></div>
-
-<!-- account modal -->
-<div class="modal" id="am" onclick="if(event.target===this)this.classList.remove('on')"><div class="box" style="grid-template-columns:1fr;max-width:460px">
- <div class="r"><span class="x" onclick="am.classList.remove('on')">×</span><h3>Your account</h3>
-  <div class="tabs"><b class="on" onclick="atab(0,this)">Sign in</b><b onclick="atab(1,this)">Create account</b><b onclick="atab(2,this)">My orders</b></div>
-  <div class="at"><input class="f" placeholder="Email"><input class="f" type="password" placeholder="Password"><button class="btn" style="width:100%" onclick="toast('Connect to Shopify customer accounts or Supabase Auth')">Sign in</button><p class="note">Or continue with Google / LINE login.</p></div>
-  <div class="at" style="display:none"><input class="f" placeholder="Full name"><input class="f" placeholder="Email"><input class="f" placeholder="Phone"><input class="f" type="password" placeholder="Password"><label style="font-size:13px"><input type="checkbox"> I agree to the Privacy Policy (PDPA) and Terms of Sale</label><br><label style="font-size:13px"><input type="checkbox"> Send me news from The Space (optional)</label><br><br><button class="btn" style="width:100%" onclick="toast('Account creation: backend required')">Create account</button></div>
-  <div class="at" style="display:none"><p class="note">Order history, saved addresses, certificates of authenticity and event tickets appear here once signed in.</p></div>
- </div></div></div>
 
 <!-- cart -->
 <div class="drawer" id="cart"><span class="x" onclick="toggleCart(false)">×</span><h3>Your cart</h3>
@@ -63,24 +136,40 @@
   <div class="eyebrow" style="margin-top:14px">Delivery</div>
   <select class="f"><option value="0">Collect at Sansai Art Space — $0.00</option><option value="quote">Insured delivery — Quote upon confirmation</option><option value="quote">International shipping — Quote upon confirmation</option></select>
   <div class="eyebrow">Payment</div>
-  <div class="pay-cards"></div>
+  <?= $this->include('frontend/layouts/payment_methods') ?>
   <button class="btn" style="width:100%" onclick="window.location.href='<?= site_url('checkout') ?>'">Proceed to Checkout</button>
  </div></div>
 
-<!-- footer -->
 <?= $this->include('frontend/layouts/footer') ?>
-
-<!-- toast -->
 <div class="toast" id="toast"></div>
 
-
-<script src="<?= base_url('assets/js/data.js') ?>"></script>
 <script src="<?= base_url('assets/js/main.js') ?>"></script>
 <script>
-if (typeof initAdaptiveShop === 'function') {
-  initAdaptiveShop();
-} else {
-  filt('sF', works, 'ser', ac, 'sList');
-}
+(function () {
+  var pm = document.getElementById('pm');
+  document.querySelectorAll('.js-open-artwork').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var card = el.closest('.shop-card');
+      if (!card || !pm) return;
+      document.getElementById('pmArtist').textContent = card.dataset.awArtist || 'Artist';
+      document.getElementById('pmT').textContent = card.dataset.awTitle || '';
+      document.getElementById('pmP').textContent = card.dataset.awPrice || '';
+      var img = document.getElementById('pmC');
+      if (card.dataset.awImg) { img.src = card.dataset.awImg; img.style.display = 'block'; } else { img.style.display = 'none'; }
+      var rows = [
+        ['Code', card.dataset.awCode],
+        ['Status', card.dataset.awStatus],
+        ['Year', card.dataset.awYear],
+        ['Medium', card.dataset.awMedium],
+        ['Dimensions', card.dataset.awDimensions]
+      ].filter(function (r) { return Boolean(r[1]); });
+      document.getElementById('pmTb').innerHTML = rows.map(function (r) {
+        return '<tr><td style="color:#6b625b;padding:4px 0;">' + r[0] + '</td><td style="padding:4px 0;">' + String(r[1]).replace(/</g, '&lt;') + '</td></tr>';
+      }).join('');
+      document.getElementById('pmEnquireBtn').href = <?= json_encode(site_url('enquiry?id=')) ?> + encodeURIComponent(card.dataset.awCode || card.dataset.awId || '');
+      pm.classList.add('on');
+    });
+  });
+})();
 </script>
 <?= $this->endSection() ?>

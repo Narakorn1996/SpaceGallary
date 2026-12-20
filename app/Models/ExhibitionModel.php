@@ -14,7 +14,7 @@ class ExhibitionModel extends Model
 
     protected $allowedFields = [
         'exhibition_code', 'slug', 'title_en', 'title_th', 'lead_artist_id',
-        'venue', 'date_range_label', 'start_date', 'end_date',
+        'space_id', 'venue', 'date_range_label', 'start_date', 'end_date',
         'description_en', 'description_th', 'cover_media_id', 'display_order',
     ];
 }

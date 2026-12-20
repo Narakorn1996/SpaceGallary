@@ -26,6 +26,8 @@ $routes->group('', ['namespace' => 'App\Controllers\Frontend'], static function 
     $routes->get('wine', 'Wine::index');
     $routes->get('wine-detail', 'Wine::detail');
     $routes->get('contact', 'Contact::index');
+    $routes->post('contact/submit', 'Contact::submitEnquiry');
+    $routes->post('newsletter/subscribe', 'Contact::subscribeNewsletter');
     $routes->get('enquiry', 'Contact::enquiry');
     $routes->get('register-interest', 'Contact::registerInterest');
     $routes->get('privacy-pdpa', 'Policies::privacy');
@@ -56,6 +58,9 @@ $routes->group('backend', ['namespace' => 'App\Controllers\Backend', 'filter' =>
     $routes->post('artworks/save', 'Artworks::save', ['filter' => 'permission:artworks.write']);
     $routes->post('artworks/(:num)/publish', 'Artworks::publish/$1', ['filter' => 'permission:artworks.publish']);
     $routes->post('artworks/(:num)/media', 'Artworks::uploadMedia/$1', ['filter' => 'permission:media.write']);
+    $routes->post('artworks/(:num)/attach-gallery', 'Artworks::attachGallery/$1', ['filter' => 'permission:artworks.write']);
+    $routes->post('artworks/(:num)/images/(:num)/update', 'Artworks::updateImage/$1/$2', ['filter' => 'permission:artworks.write']);
+    $routes->post('artworks/(:num)/images/(:num)/delete', 'Artworks::deleteImage/$1/$2', ['filter' => 'permission:artworks.write']);
 
     $routes->get('exhibitions', 'Exhibitions::index', ['filter' => 'permission:exhibitions.read']);
     $routes->post('exhibitions/save', 'Exhibitions::save', ['filter' => 'permission:exhibitions.write']);
@@ -67,18 +72,53 @@ $routes->group('backend', ['namespace' => 'App\Controllers\Backend', 'filter' =>
     $routes->get('journal', 'Journal::index', ['filter' => 'permission:journal.read']);
     $routes->get('journal/form', 'Journal::form', ['filter' => 'permission:journal.write']);
     $routes->post('journal/save', 'Journal::save', ['filter' => 'permission:journal.write']);
+    $routes->post('journal/(:num)/archive', 'Journal::archive/$1', ['filter' => 'permission:journal.write']);
     $routes->post('journal/(:num)/media', 'Journal::uploadCover/$1', ['filter' => 'permission:media.write']);
+    $routes->post('journal/(:num)/images', 'Journal::uploadImages/$1', ['filter' => 'permission:media.write']);
+    $routes->post('journal/(:num)/images/(:num)/update', 'Journal::updateImage/$1/$2', ['filter' => 'permission:journal.write']);
+    $routes->post('journal/(:num)/images/(:num)/replace', 'Journal::replaceImage/$1/$2', ['filter' => 'permission:media.write']);
+    $routes->post('journal/(:num)/images/(:num)/delete', 'Journal::deleteImage/$1/$2', ['filter' => 'permission:journal.write']);
+    $routes->post('journal/(:num)/images/reorder', 'Journal::reorderImages/$1', ['filter' => 'permission:journal.write']);
 
     $routes->get('content', 'Content::index', ['filter' => 'permission:content.read']);
     $routes->post('content/save', 'Content::save', ['filter' => 'permission:content.write']);
+    $routes->post('content/(:num)/media', 'Content::uploadHero/$1', ['filter' => 'permission:media.write']);
 
     $routes->get('spaces', 'Spaces::index', ['filter' => 'permission:spaces.read']);
     $routes->post('spaces/save', 'Spaces::save', ['filter' => 'permission:spaces.write']);
     $routes->post('spaces/(:num)/media', 'Spaces::uploadHero/$1', ['filter' => 'permission:media.write']);
+    $routes->post('spaces/(:num)/gallery', 'Spaces::uploadGallery/$1', ['filter' => 'permission:media.write']);
+    $routes->post('spaces/(:num)/gallery/(:num)/delete', 'Spaces::deleteGallery/$1/$2', ['filter' => 'permission:spaces.write']);
+    $routes->post('spaces/(:num)/gallery/reorder', 'Spaces::reorderGallery/$1', ['filter' => 'permission:spaces.write']);
 
     $routes->get('orders', 'Orders::index');
+    $routes->post('orders/state', 'Orders::state');
+    $routes->post('orders/enquiry/(:num)/quote', 'Orders::saveQuote/$1');
+    $routes->post('orders/enquiry/(:num)/contact', 'Orders::logContact/$1');
+    $routes->post('orders/enquiry/(:num)/convert', 'Orders::convertToOrder/$1');
+    $routes->post('orders/enquiry/(:num)/close', 'Orders::closeEnquiry/$1');
+    $routes->post('orders/order/(:num)/reserve', 'Orders::reserveArtworks/$1');
+    $routes->post('orders/order/(:num)/confirm-sale', 'Orders::confirmSale/$1');
+    $routes->post('orders/order/(:num)/complete', 'Orders::markCompleted/$1');
+    $routes->post('orders/order/(:num)/cancel', 'Orders::cancelOrder/$1');
+    $routes->post('orders/order/(:num)/fulfillment', 'Orders::updateFulfillment/$1');
+    $routes->post('orders/order/(:num)/payment', 'Orders::recordPayment/$1');
+    $routes->post('orders/order/(:num)/refund', 'Orders::recordRefund/$1');
     $routes->get('customers', 'Customers::index');
+    $routes->post('customers/list', 'Customers::listData');
+    $routes->post('customers/save', 'Customers::save');
+    $routes->post('customers/(:num)/profile', 'Customers::profile/$1');
+    $routes->post('customers/(:num)/archive', 'Customers::archive/$1');
+    $routes->post('customers/(:num)/notes', 'Customers::addNote/$1');
+    $routes->post('customers/duplicates', 'Customers::duplicates');
+    $routes->post('customers/merge', 'Customers::merge');
+    $routes->post('customers/subscribers', 'Customers::subscribers');
+    $routes->post('customers/consent', 'Customers::recordConsent');
     $routes->get('data-portability', 'DataPortability::index');
+    $routes->post('data-portability/export', 'DataPortability::export');
+    $routes->post('data-portability/validate', 'DataPortability::validateBundle');
+    $routes->post('data-portability/import', 'DataPortability::importBundle');
+    $routes->post('data-portability/media-audit', 'DataPortability::mediaAudit');
     $routes->get('settings', 'Settings::index', ['filter' => 'permission:settings.read']);
     $routes->post('settings/save', 'Settings::save', ['filter' => 'permission:settings.write']);
 });

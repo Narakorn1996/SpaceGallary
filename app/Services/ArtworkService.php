@@ -382,4 +382,135 @@ class ArtworkService extends AbstractEntityService
             throw $e;
         }
     }
+
+    /**
+     * @return array<int, list<array<string, mixed>>>
+     */
+    public function listArtistGalleries(): array
+    {
+        $rows = $this->db->table('artist_gallery_images gi')
+            ->select('gi.artist_id, gi.media_id, gi.caption_en, m.media_uid')
+            ->join('media_assets m', 'm.id = gi.media_id')
+            ->orderBy('gi.artist_id', 'ASC')
+            ->orderBy('gi.display_order', 'ASC')
+            ->get()
+            ->getResultArray();
+        $map = [];
+        foreach ($rows as $r) {
+            $map[(int) $r['artist_id']][] = [
+                'media_id' => (int) $r['media_id'],
+                'media_uid'=> (string) $r['media_uid'],
+                'caption'  => (string) ($r['caption_en'] ?? ''),
+            ];
+        }
+        return $map;
+    }
+
+    public function attachExistingMedia(int $artworkId, int $mediaId, string $role, int $actorId): void
+    {
+        if (! in_array($role, ['main', 'additional'], true)) {
+            throw new \InvalidArgumentException('Unsupported artwork media role.');
+        }
+        $asset = $this->db->table('media_assets')->where('id', $mediaId)->get()->getRowArray();
+        if (! $asset) {
+            throw new \RuntimeException('Selected media asset not found.');
+        }
+        if (! $this->db->transBegin()) {
+            throw new \RuntimeException('Failed to start attach media tx.');
+        }
+        try {
+            if ($role === 'main') {
+                $this->update($artworkId, ['main_media_id' => $mediaId], $actorId, null, false);
+            } else {
+                $maxOrd = (int) ($this->db->table('artwork_images')->selectMax('display_order')->where('artwork_id', $artworkId)->get()->getRowArray()['display_order'] ?? 0);
+                $now = AuditService::utcNow();
+                $imgRow = [
+                    'artwork_id'    => $artworkId,
+                    'media_id'      => $mediaId,
+                    'image_code'    => 'awi-' . bin2hex(random_bytes(5)),
+                    'role'          => 'additional',
+                    'display_order' => $maxOrd + 1,
+                    'is_published'  => 1,
+                    'created_by'    => $actorId,
+                    'created_at'    => $now,
+                    'updated_by'    => null,
+                    'updated_at'    => null,
+                ];
+                $this->db->table('artwork_images')->insert($imgRow);
+                $this->audit->record($this->db, [
+                    'actor_id' => $actorId, 'actor_type' => 'admin_user', 'module' => 'artworks',
+                    'entity_type' => 'artwork_images', 'entity_id' => (string) $this->db->insertID(),
+                    'action' => 'create', 'new_values' => $imgRow,
+                ]);
+            }
+            if ($this->db->transStatus() === false || ! $this->db->transCommit()) {
+                $this->db->transRollback();
+                throw new \RuntimeException('Failed to commit attach media.');
+            }
+        } catch (\Throwable $e) {
+            $this->db->transRollback();
+            throw $e;
+        }
+    }
+
+    public function updateImage(int $artworkId, int $imageId, array $input, int $actorId): void
+    {
+        $row = $this->db->table('artwork_images')->where(['id' => $imageId, 'artwork_id' => $artworkId])->get()->getRowArray();
+        if (! $row) {
+            throw new \RuntimeException('Artwork image not found.');
+        }
+        $role = in_array((string) ($input['role'] ?? 'additional'), ['main', 'detail', 'additional', 'process'], true)
+            ? (string) ($input['role'] ?? 'additional') : (string) $row['role'];
+        $update = [
+            'role'          => $role,
+            'display_order' => max(1, (int) ($input['display_order'] ?? $row['display_order'])),
+            'is_published'  => $this->boolInt($input['is_published'] ?? 0),
+            'updated_by'    => $actorId,
+            'updated_at'    => AuditService::utcNow(),
+        ];
+        if (! $this->db->transBegin()) {
+            throw new \RuntimeException('Failed to start image update tx.');
+        }
+        try {
+            $this->db->table('artwork_images')->where(['id' => $imageId, 'artwork_id' => $artworkId])->update($update);
+            $this->audit->record($this->db, [
+                'actor_id' => $actorId, 'actor_type' => 'admin_user', 'module' => 'artworks',
+                'entity_type' => 'artwork_images', 'entity_id' => (string) $imageId,
+                'action' => 'update', 'new_values' => $update,
+            ]);
+            if ($this->db->transStatus() === false || ! $this->db->transCommit()) {
+                $this->db->transRollback();
+                throw new \RuntimeException('Failed to commit image update.');
+            }
+        } catch (\Throwable $e) {
+            $this->db->transRollback();
+            throw $e;
+        }
+    }
+
+    public function deleteImage(int $artworkId, int $imageId, int $actorId): void
+    {
+        $row = $this->db->table('artwork_images')->where(['id' => $imageId, 'artwork_id' => $artworkId])->get()->getRowArray();
+        if (! $row) {
+            throw new \RuntimeException('Artwork image not found.');
+        }
+        if (! $this->db->transBegin()) {
+            throw new \RuntimeException('Failed to start image delete tx.');
+        }
+        try {
+            $this->db->table('artwork_images')->where(['id' => $imageId, 'artwork_id' => $artworkId])->delete();
+            $this->audit->record($this->db, [
+                'actor_id' => $actorId, 'actor_type' => 'admin_user', 'module' => 'artworks',
+                'entity_type' => 'artwork_images', 'entity_id' => (string) $imageId,
+                'action' => 'delete', 'old_values' => ['artwork_id' => $artworkId, 'media_id' => (int) $row['media_id']],
+            ]);
+            if ($this->db->transStatus() === false || ! $this->db->transCommit()) {
+                $this->db->transRollback();
+                throw new \RuntimeException('Failed to commit image delete.');
+            }
+        } catch (\Throwable $e) {
+            $this->db->transRollback();
+            throw $e;
+        }
+    }
 }

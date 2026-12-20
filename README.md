@@ -1,75 +1,75 @@
 # The Space (`THE-SPACE-GALLERY`)
 
-## CodeIgniter 4
-
-**รับช่วงงานต่อ** — [แผนพัฒนา CI4 ทั้ง 9 Phase และเกณฑ์ตรวจรับ](docs/CI4-DEVELOPMENT-ROADMAP.md)
-
-The active PHP entry point is `public/index.php`. Follow [CI4 setup](docs/CI4-SETUP.md) for Docker, Composer, Back Office credentials and HTTP tests. Edit the CI4 views and public assets directly. The separate demo exports static copies.
-
-## Project Overview
-
-**The Space** is a cultural network and gallery web platform based in Chiang Mai, Thailand (*Art · Wine · Policy · Way of Life · Health*, Space No. 01: San Sai Art Space). The storefront and Back Office run through CodeIgniter 4.7.7 on PHP 8.3.
-
-> For current implementation status, verification state, known issues, and open questions, see [`docs/PROJECT-STATUS.md`](docs/PROJECT-STATUS.md).
-> For full architectural and onboarding details, see [`docs/PROJECT-CONTEXT.md`](docs/PROJECT-CONTEXT.md).
-> For upcoming client requirements and Milestone 09–17 roadmap, see [`docs/CLIENT-REQUIREMENTS-BACKLOG.md`](docs/CLIENT-REQUIREMENTS-BACKLOG.md).
+**The Collected Space** is a cultural network and gallery web platform based in Chiang Mai, Thailand (*Art · Wine · Policy · Way of Life · Health*, Space No. 01: San Sai Art Space). Both the Public Storefront and Back Office run on **CodeIgniter 4.7.7**, **PHP 8.3**, and **MariaDB** as the sole source of truth.
 
 ---
 
-## Technology Stack
+## Architecture Summary
 
-- **FrontEnd & Admin UI**: HTML5, CSS3, Vanilla JavaScript, Google Fonts (`Inter`, `Cormorant Garamond`, `IBM Plex Sans Thai`)
-- **Runtime**: PHP 8.3, CodeIgniter 4.7.7, Composer 2
-- **Persistence**: browser localStorage and IndexedDB pending MySQL integration
+- **Framework**: CodeIgniter 4.7.7 on PHP 8.3 (Composer 2)
+- **Database**: MariaDB (`11.4.14` local dev on `127.0.0.1:3307`; compatible with `10.6.28+` hosting) via `MySQLi`
+  - **Runtime principal**: `sg_app` (least-privilege DML only; append-only ledgers grant `SELECT, INSERT` only)
+  - **Migration principal**: `sg_migrator` (used exclusively via `tools\ci4\migrate.php`)
+- **Frontend & Admin UI**: Server-rendered CI4 PHP views (`app/Views/frontend/`, `app/Views/backend/`), Vanilla CSS/JS, Google Fonts (`Inter`, `Cormorant Garamond`, `IBM Plex Sans Thai`). No `localStorage`, `IndexedDB`, or `data.js` fallbacks for business data.
+- **Security Invariants**: Global CSRF protection on all POST endpoints, RBAC guards (`PermissionFilter` / `RbacService`), fail-closed Wine Mode (`wineEnabled = false` hides links and returns HTTP `404` on `/wine` & `/wine-detail`), and fail-closed payment locks (`currency = USD`, `integrationEnabled = false`, `bankTransferEnabled = false`).
+
+---
 
 ## Directory Structure
 
-- `app/Views/frontend/` and `app/Views/backend/` contain the editable PHP page sources.
-- Each section has a `layouts/` folder. Login and logout are in `app/Views/backend/auth/`.
-- `app/Controllers/`, `app/Filters/` and `app/Config/` handle HTTP requests, access and routes.
-- `public/` is the only web root. Use `public/assets/` for storefront assets and `public/assets/admin/` for admin assets.
-- `tools/prototype/` preserves the inactive PHP customer endpoint, Shopify client and old stylesheet outside the web root.
-- `FrontEnd/first Version/` and `BackEnd/FirstVersion/` remain reference-only.
-
-## Main Application Pages
-
-### Storefront URLs relative to the application root
-- `/` — Main landing page
-- `spaces`, `sansai` — Spaces overview and San Sai Art Space microsite
-- `shop`, `checkout` — Artwork shop and checkout flow
-- `wine`, `wine-detail` — Wine cellar portfolio and details
-- `events`, `exhibition-detail`, `journal` — Events, exhibitions, and editorial journal
-- `book-visit`, `book-event`, `enquiry`, `register-interest`, `contact` — Booking and enquiry forms
-- `privacy-pdpa`, `terms-of-sale`, `shipping-returns` — Legal, PDPA, and shipping policies
-- `artists`, `artists/{slug}`, `journal/{slug}` — Directory and details
-
-### Back Office URLs
-- `/backend` — Admin overview dashboard
-- `/backend/artworks` — Artworks inventory UI (reads `public/assets/js/data.js`)
-- `/backend/customers` — Customers, orders, and newsletter subscribers UI
+- `app/Controllers/Frontend/` & `app/Views/frontend/` — Public storefront controllers, views, and shared `layouts/`
+- `app/Controllers/Backend/` & `app/Views/backend/` — Authenticated Back Office controllers, views, and `layouts/`
+- `app/Services/` & `app/Models/` — Transactional domain services (audit-logged) and CI4 models
+- `app/Database/Migrations/` — 10 forward-only InnoDB migrations (`000001`–`000010`)
+- `public/` — Only permitted web root (`public/assets/` and `public/assets/admin/`)
+- `tools/ci4/` — Guarded CLI tools (`migrate.php`, `seed.php`, `import_owner_media.php`, etc.)
+- `docs/` — Architecture, audit standards, work logs, and DBA least-privilege grant scripts
 
 ---
 
-## Client Demo Launcher (Windows Local Preview)
+## Local Setup Instructions
 
-To preview the FrontEnd prototype without opening an IDE or typing terminal commands, double-click the batch launchers in the workspace root:
-
-- `START-DEMO.bat` — Starts the shared local HTTP server (`127.0.0.1:8765`) and opens Public Demo URL: `http://127.0.0.1:8765/index.html`.
-- `START-ADMIN.bat` — Starts (or reuses) the same local HTTP server and opens Admin Demo URL: `http://127.0.0.1:8765/backend/adminsetting.html`.
-- `CHECK-DEMO.bat` — Displays Demo Server status, runtime, PID, port, Public URL, Admin URL, and HTTP response check.
-- `STOP-DEMO.bat` — Stops only the SpaceGallary Demo Server and cleans up its PID file.
-- See [`DEMO-GUIDE.md`](DEMO-GUIDE.md) for the Thai presentation guide and demo limitations (browser-local `localStorage` persistence; no production authentication).
+1. Install dependencies (if needed):
+   ```powershell
+   composer install
+   ```
+2. Configure local `.env` with your MariaDB host (`127.0.0.1`), port (`3307`), database (`space_gallery_dev`), runtime (`sg_app`), and migration (`sg_migrator`) credentials. *(Never commit `.env`.)*
+3. Check or apply migrations via the guarded CLI runner:
+   ```powershell
+   php tools\ci4\migrate.php --group=migration_dev --confirm-db=space_gallery_dev --action=status
+   php tools\ci4\migrate.php --group=migration_dev --confirm-db=space_gallery_dev --action=up
+   ```
+4. Apply any new least-privilege runtime grants as DBA/root from `docs/work-logs/` (`owner-artist-awards-grants.sql`, `owner-phase05c-customer-grants.sql`, `owner-phase05c-orders-grants.sql`).
+5. Start the local server:
+   ```powershell
+   php spark serve --port=8080
+   ```
+   - Public storefront: `http://localhost:8080/`
+   - Back Office login: `http://localhost:8080/backend/login`
+6. Run verification tests:
+   ```powershell
+   php tests\p06b_acceptance.php
+   php tests\smoke.php
+   ```
 
 ---
 
-## Documentation Index
+## Production Deployment Checklist
 
-- [`docs/PROJECT-STATUS.md`](docs/PROJECT-STATUS.md) — Current milestone status (Milestone 16A closed @ `2691d58`; `SG-CMS-01` Content & Spaces Management implemented; Accelerated Production MVP target: `2026-12-20`; Production Technical Readiness `NOT APPROVED`).
-- [`docs/SG-MEDIA-01A-ARCHITECTURE-PROPOSAL.md`](docs/SG-MEDIA-01A-ARCHITECTURE-PROPOSAL.md) — Milestone 16A Customer Management Architecture, Business Rules & Prototype Design Proposal.
-- [`docs/CLIENT-REQUIREMENTS-BACKLOG.md`](docs/CLIENT-REQUIREMENTS-BACKLOG.md) — Full requirement backlog and Authoritative Approved Roadmap (`Prototype First, CI4 Later`).
-- `Release/UAT-V1-FINAL/` — Final Restricted Client UAT V1 static hosting package (`THE-COLLECTED-SPACE-UAT-V1.zip` via `tools/release/build-uat-release.py`) and separate documentation archive (`THE-COLLECTED-SPACE-UAT-V1-DOCS.zip`) covering `/backend/data-portability.html`, whole-site `.htaccess` Basic Auth template, and UAT checklists (excluded from Git via `.gitignore`).
+- Set `CI_ENVIRONMENT = production` in hosting `.env` (disable debug toolbar/error traces).
+- Set `app.baseURL` to your canonical `https://` production URL.
+- Set `cookie.secure = true` (and keep `httponly = true`, `samesite = 'Lax'`).
+- Point web server `DocumentRoot` **strictly to `/public`** (never expose project root, `.env`, `app/`, or `writable/`).
+- Provision separate least-privilege runtime and migration MariaDB accounts (never use `root` for runtime; keep `audit_logs`, `consent_events`, `customer_merge_history`, `order_status_history`, and `payment_records` append-only).
+- Confirm `writable/session`, `writable/logs`, and `writable/uploads` are writable by PHP and outside the web root.
+- Exclude `.env`, `writable/` runtime files, `tests/`, and local dev scripts (e.g., `reset_dev_admin_password.*`) from deployment packages and Git commits.
 
-1. [`AGENTS.md`](AGENTS.md) — AI Context Entry Point
-2. [`.ai-rules.md`](.ai-rules.md) — AI Governance Rules
-3. [`docs/PROJECT-CONTEXT.md`](docs/PROJECT-CONTEXT.md) — Architecture & System Context
-4. [`docs/PROJECT-STATUS.md`](docs/PROJECT-STATUS.md) — Current Status & Findings
+---
+
+## Key Documentation
+
+- [`AGENTS.md`](AGENTS.md) — AI Context Entry Point & Verified CLI Commands
+- [`.ai-rules.md`](.ai-rules.md) — Governance, Security & Single-Source-of-Truth Rules
+- [`BACKEND_PARITY_AUDIT.md`](BACKEND_PARITY_AUDIT.md) — Back Office Parity Audit (`14/14 Done`)
+- [`E2E_INTEGRATION_AUDIT.md`](E2E_INTEGRATION_AUDIT.md) — Backend-to-Frontend Integration Audit (`14/14 Wired & Verified`)
+- [`DEMO-GUIDE.md`](DEMO-GUIDE.md) — UAT & E2E Walkthrough Guide

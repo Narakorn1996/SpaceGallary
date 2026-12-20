@@ -19,11 +19,15 @@ class Shop extends BaseController
             'dbArtworks'   => $artworkSvc->getPublishedShopList($artistSlug !== '' ? $artistSlug : null),
             'dbArtists'    => $artistSvc->getPublishedDirectory(),
             'filterArtist' => $artistSlug,
+            'siteSettings' => $this->siteSettings,
         ]);
     }
 
     public function checkout(): string
     {
-        return view('frontend/shop/checkout', ['page' => 'checkout']);
+        return view('frontend/shop/checkout', [
+            'page'         => 'checkout',
+            'siteSettings' => $this->siteSettings,
+        ]);
     }
 }

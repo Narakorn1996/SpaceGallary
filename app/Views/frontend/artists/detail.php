@@ -134,6 +134,34 @@
           </div>
         <?php endif; ?>
 
+        <?php if (! empty($dbArtist['current_exhibitions'])): ?>
+          <div class="artist-section">
+            <h3>Current Exhibitions</h3>
+            <?php foreach ($dbArtist['current_exhibitions'] as $cex): ?>
+              <div class="career-item">
+                <span class="pill" style="border-color:var(--leaf);color:var(--leaf);margin-right:8px;">Currently Exhibiting</span>
+                <strong><a href="<?= site_url('exhibition-detail?id=' . (int) $cex['id']) ?>" style="color:inherit;text-decoration:underline;"><?= esc((string) $cex['title_en']) ?></a></strong>
+                <?php if (! empty($cex['venue'])): ?> · <?= esc((string) $cex['venue']) ?><?php endif; ?>
+                <?php if (! empty($cex['date_range_label'])): ?> <span style="color:#6b625b;">(<?= esc((string) $cex['date_range_label']) ?>)</span><?php endif; ?>
+              </div>
+            <?php endforeach; ?>
+          </div>
+        <?php endif; ?>
+
+        <?php if (! empty($dbArtist['awards'])): ?>
+          <div class="artist-section">
+            <h3>Awards &amp; Recognition</h3>
+            <?php foreach ($dbArtist['awards'] as $aw): ?>
+              <div class="career-item">
+                <strong><?= esc((string) ($aw['year_label'] ?? '')) ?></strong>
+                <?= esc((string) ($aw['name'] ?? '')) ?>
+                <?php if (! empty($aw['organization'])): ?> — <?= esc((string) $aw['organization']) ?><?php endif; ?>
+                <?php if (! empty($aw['description'])): ?><div style="font-size:13.5px;color:#5a524c;margin-top:4px;"><?= esc((string) $aw['description']) ?></div><?php endif; ?>
+              </div>
+            <?php endforeach; ?>
+          </div>
+        <?php endif; ?>
+
         <?php if (! empty($dbArtist['exhibitions'])): ?>
           <div class="artist-section">
             <h3>Selected Exhibitions</h3>
@@ -202,7 +230,7 @@
   <div class="eyebrow" style="margin-top:14px">Delivery</div>
   <select class="f"><option value="0">Collect at Sansai Art Space — $0.00</option><option value="quote">Insured delivery — Quote upon confirmation</option></select>
   <div class="eyebrow">Payment</div>
-  <div class="pay-cards"></div>
+  <?= $this->include('frontend/layouts/payment_methods') ?>
   <button class="btn" style="width:100%" onclick="window.location.href='<?= site_url('checkout') ?>'">Proceed to Checkout</button>
  </div></div>
 

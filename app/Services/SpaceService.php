@@ -206,4 +206,122 @@ class SpaceService extends AbstractEntityService
             throw $e;
         }
     }
+
+    public function addGalleryMedia(int $spaceId, UploadedFile $file, int $actorId): array
+    {
+        $space = $this->db->table('spaces')->where('id', $spaceId)->get()->getRowArray();
+        if (! $space) {
+            throw new \RuntimeException('Space not found.');
+        }
+        if (! $this->db->transBegin()) {
+            throw new \RuntimeException('Failed to start space gallery upload tx.');
+        }
+        $mediaSvc = new MediaStorageService($this->db);
+        $storedPath = null;
+        try {
+            $asset = $mediaSvc->storeUploadedFile($file, $actorId, 'private');
+            $storedPath = WRITEPATH . 'uploads/' . $asset['storage_key'];
+            $maxOrder = (int) ($this->db->table('space_media')->selectMax('display_order')->where('space_id', $spaceId)->get()->getRowArray()['display_order'] ?? 0);
+            $now = AuditService::utcNow();
+            $this->db->table('space_media')->insert([
+                'space_id'      => $spaceId,
+                'media_id'      => (int) $asset['id'],
+                'display_order' => $maxOrder + 1,
+                'created_by'    => $actorId,
+                'created_at'    => $now,
+            ]);
+            $smId = (int) $this->db->insertID();
+            $this->audit->record($this->db, [
+                'actor_id'    => $actorId,
+                'actor_type'  => 'admin_user',
+                'module'      => 'spaces',
+                'entity_type' => 'space_media',
+                'entity_id'   => (string) $smId,
+                'action'      => 'create',
+                'new_values'  => ['space_id' => $spaceId, 'media_id' => (int) $asset['id'], 'display_order' => $maxOrder + 1],
+            ]);
+            if ($this->db->transStatus() === false || ! $this->db->transCommit()) {
+                $this->db->transRollback();
+                if ($storedPath && is_file($storedPath)) unlink($storedPath);
+                throw new \RuntimeException('Failed to commit space gallery upload.');
+            }
+            return $asset;
+        } catch (\Throwable $e) {
+            $this->db->transRollback();
+            if ($storedPath && is_file($storedPath)) unlink($storedPath);
+            throw $e;
+        }
+    }
+
+    public function deleteGalleryMedia(int $spaceId, int $spaceMediaId, int $actorId): void
+    {
+        $row = $this->db->table('space_media')->where(['id' => $spaceMediaId, 'space_id' => $spaceId])->get()->getRowArray();
+        if (! $row) {
+            throw new \RuntimeException('Space gallery image not found or does not belong to this space.');
+        }
+        if (! $this->db->transBegin()) {
+            throw new \RuntimeException('Failed to start space gallery delete tx.');
+        }
+        try {
+            $this->db->table('space_media')->where(['id' => $spaceMediaId, 'space_id' => $spaceId])->delete();
+            $this->audit->record($this->db, [
+                'actor_id'    => $actorId,
+                'actor_type'  => 'admin_user',
+                'module'      => 'spaces',
+                'entity_type' => 'space_media',
+                'entity_id'   => (string) $spaceMediaId,
+                'action'      => 'delete',
+                'old_values'  => ['space_id' => $spaceId, 'media_id' => (int) $row['media_id']],
+            ]);
+            if ($this->db->transStatus() === false || ! $this->db->transCommit()) {
+                $this->db->transRollback();
+                throw new \RuntimeException('Failed to commit space gallery delete.');
+            }
+        } catch (\Throwable $e) {
+            $this->db->transRollback();
+            throw $e;
+        }
+    }
+
+    /**
+     * @param list<int> $orderedIds
+     */
+    public function reorderGalleryMedia(int $spaceId, array $orderedIds, int $actorId): void
+    {
+        $existing = $this->db->table('space_media')->where('space_id', $spaceId)->get()->getResultArray();
+        $validIds = array_map(static fn ($r) => (int) $r['id'], $existing);
+        $cleanIds = array_values(array_unique(array_filter(array_map('intval', $orderedIds), static fn ($v) => $v > 0)));
+        if (count($cleanIds) !== count($orderedIds)) {
+            throw new \InvalidArgumentException('Duplicate or invalid gallery image IDs in reorder request.');
+        }
+        foreach ($cleanIds as $cid) {
+            if (! in_array($cid, $validIds, true)) {
+                throw new \InvalidArgumentException('Gallery image does not belong to this space.');
+            }
+        }
+        if (! $this->db->transBegin()) {
+            throw new \RuntimeException('Failed to start reorder tx.');
+        }
+        try {
+            foreach ($cleanIds as $idx => $cid) {
+                $this->db->table('space_media')->where(['id' => $cid, 'space_id' => $spaceId])->update(['display_order' => $idx + 1]);
+            }
+            $this->audit->record($this->db, [
+                'actor_id'    => $actorId,
+                'actor_type'  => 'admin_user',
+                'module'      => 'spaces',
+                'entity_type' => 'space_media',
+                'entity_id'   => (string) $spaceId,
+                'action'      => 'reorder',
+                'new_values'  => ['order' => $cleanIds],
+            ]);
+            if ($this->db->transStatus() === false || ! $this->db->transCommit()) {
+                $this->db->transRollback();
+                throw new \RuntimeException('Failed to commit gallery reorder.');
+            }
+        } catch (\Throwable $e) {
+            $this->db->transRollback();
+            throw $e;
+        }
+    }
 }

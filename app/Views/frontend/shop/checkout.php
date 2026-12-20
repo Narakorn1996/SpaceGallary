@@ -117,7 +117,7 @@
           <h3 style="font-size: 16px; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 4px; color: var(--teak);">2. Payment Method</h3>
           <p class="pay-currency-note" style="margin-bottom: 10px;">All prices in USD · Hosted gateway integration pending</p>
 
-          <div class="pay-cards" id="checkout-payment-methods" style="margin-bottom: 16px;"></div>
+          <?= $this->include('frontend/layouts/payment_methods') ?>
 
           <div id="checkout-integration-notice" class="pay-notice" role="status" aria-live="polite" style="display: none; margin-bottom: 16px;">
             Payment integration is not yet enabled.

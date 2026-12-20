@@ -9,6 +9,16 @@ use CodeIgniter\HTTP\RedirectResponse;
 
 class Artworks extends BaseController
 {
+    private const SERIES_THEMES = [
+        'Lotus & Water',
+        'Birds & Forest',
+        'Nightfall',
+        'Portrait & Figure',
+        'Landscape',
+        'Abstract',
+        'Other',
+    ];
+
     public function index(): string
     {
         $search = trim((string) $this->request->getGet('q'));
@@ -18,12 +28,14 @@ class Artworks extends BaseController
         $editId = (int) $this->request->getGet('edit');
 
         return view('backend/artworks/index', [
-            'page'       => 'manage-arts',
-            'dbArtworks' => $svc->listAll($search, $status),
-            'dbArtists'  => $artistSvc->listAll(),
-            'editArtwork'=> $editId > 0 ? $svc->getById($editId) : null,
-            'search'     => $search,
-            'status'     => $status,
+            'page'            => 'manage-arts',
+            'dbArtworks'      => $svc->listAll($search, $status),
+            'dbArtists'       => $artistSvc->listAll(),
+            'artistGalleries' => $svc->listArtistGalleries(),
+            'seriesThemes'    => self::SERIES_THEMES,
+            'editArtwork'     => $editId > 0 ? $svc->getById($editId) : null,
+            'search'          => $search,
+            'status'          => $status,
         ]);
     }
 
@@ -36,6 +48,16 @@ class Artworks extends BaseController
 
         try {
             $payload = (array) $this->request->getPost();
+            if (! array_key_exists('is_price_tbc', $payload)) {
+                $payload['is_price_tbc'] = 0;
+            }
+            if (! array_key_exists('show_in_shop', $payload)) {
+                $payload['show_in_shop'] = 0;
+            }
+            if (! empty($payload['clear_video'])) {
+                $payload['video_url'] = '';
+                $payload['video_title'] = '';
+            }
             if ($id > 0) {
                 $res = $svc->update($id, $payload, $actorId, $token !== '' ? $token : null, true);
                 return redirect()->to(site_url('backend/artworks?edit=' . $id))->with('success', $res['changed'] ? 'บันทึกผลงานศิลปะเรียบร้อยแล้ว' : 'ไม่มีการเปลี่ยนแปลงข้อมูล');
@@ -62,15 +84,71 @@ class Artworks extends BaseController
     public function uploadMedia(int $id): RedirectResponse
     {
         $actorId = (int) session('admin_user_id');
-        $file = $this->request->getFile('media_file');
         $role = (string) ($this->request->getPost('role') ?: 'main');
         $token = trim((string) $this->request->getPost('expected_version_token'));
-        if (! $file) {
-            return redirect()->back()->with('error', 'กรุณาเลือกไฟล์ภาพ');
-        }
+        $svc = new ArtworkService();
+
         try {
-            (new ArtworkService())->attachUploadedMedia($id, $file, $role, $actorId, $token !== '' ? $token : null);
-            return redirect()->to(site_url('backend/artworks?edit=' . $id))->with('success', 'อัปโหลดภาพผลงานเรียบร้อยแล้ว');
+            if ($role === 'additional') {
+                $files = $this->request->getFileMultiple('extra_files');
+                if (! is_array($files) || $files === []) {
+                    $single = $this->request->getFile('media_file');
+                    $files = $single ? [$single] : [];
+                }
+                $count = 0;
+                foreach ($files as $f) {
+                    if ($f && $f->isValid() && ! $f->hasMoved()) {
+                        $svc->attachUploadedMedia($id, $f, 'additional', $actorId, null);
+                        $count++;
+                    }
+                }
+                if ($count === 0) {
+                    return redirect()->back()->with('error', 'กรุณาเลือกไฟล์ภาพอย่างน้อย 1 ไฟล์');
+                }
+                return redirect()->to(site_url('backend/artworks?edit=' . $id))->with('success', "อัปโหลดภาพเพิ่มเติม {$count} ภาพแล้ว");
+            }
+
+            $file = $this->request->getFile('media_file');
+            if (! $file || ! $file->isValid()) {
+                return redirect()->back()->with('error', 'กรุณาเลือกไฟล์ภาพที่ถูกต้อง');
+            }
+            $svc->attachUploadedMedia($id, $file, 'main', $actorId, $token !== '' ? $token : null);
+            return redirect()->to(site_url('backend/artworks?edit=' . $id))->with('success', 'อัปโหลดภาพหลักผลงานเรียบร้อยแล้ว');
+        } catch (\Throwable $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
+    }
+
+    public function attachGallery(int $id): RedirectResponse
+    {
+        $actorId = (int) session('admin_user_id');
+        $mediaId = (int) $this->request->getPost('media_id');
+        $role = (string) ($this->request->getPost('role') ?: 'main');
+        try {
+            (new ArtworkService())->attachExistingMedia($id, $mediaId, $role, $actorId);
+            return redirect()->to(site_url('backend/artworks?edit=' . $id))->with('success', 'เลือกภาพจากแกลเลอรีศิลปินเรียบร้อยแล้ว');
+        } catch (\Throwable $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
+    }
+
+    public function updateImage(int $id, int $imageId): RedirectResponse
+    {
+        $actorId = (int) session('admin_user_id');
+        try {
+            (new ArtworkService())->updateImage($id, $imageId, (array) $this->request->getPost(), $actorId);
+            return redirect()->to(site_url('backend/artworks?edit=' . $id))->with('success', 'อัปเดตข้อมูลภาพเพิ่มเติมแล้ว');
+        } catch (\Throwable $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
+    }
+
+    public function deleteImage(int $id, int $imageId): RedirectResponse
+    {
+        $actorId = (int) session('admin_user_id');
+        try {
+            (new ArtworkService())->deleteImage($id, $imageId, $actorId);
+            return redirect()->to(site_url('backend/artworks?edit=' . $id))->with('success', 'ลบภาพเพิ่มเติมแล้ว');
         } catch (\Throwable $e) {
             return redirect()->back()->with('error', $e->getMessage());
         }

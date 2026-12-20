@@ -3,7 +3,7 @@
 ## 1. Project Identity & Workspace Boundary
 
 - **Project ID**: `THE-SPACE-GALLERY`
-- **Project Name**: `The Space`
+- **Project Name**: `The Space` (`The Collected Space`)
 - **Expected Workspace Root**: `C:\Dev Projects\SpaceGallary-Production-CI4`
 - **Git Repository**: Initialized locally (verify current Git repository root, active branch, `HEAD`, and working tree dynamically before starting work).
 
@@ -19,28 +19,58 @@ Before performing any analysis, file edit, or command execution, every AI agent 
 
 ---
 
-## 2. Mandatory Context Reading Order
+## 2. Current Verified Project Status (2026-12-20)
 
-When starting a new conversation or switching into this workspace, read the project context documents in the following order:
-
-1. `AGENTS.md` (this file — entry point & boundary rules)
-2. `.ai-rules.md` (project-specific governance, constraints, and safety rules)
-3. `docs/PROJECT-CONTEXT.md` (architecture, stack, inventory, and data flow)
-4. `docs/PROJECT-STATUS.md` (single source of truth for implementation status, risks, and open questions)
-5. `README.md` (project overview, structure, and runtime notes)
-6. **Task-specific Documents** (e.g., `All Document/` or target files under `app/` and `public/assets/` relevant to the request)
-
-### Mandatory AI Work Log
-
-Before reporting the outcome of each project task, create or update its Markdown work log in `docs/work-logs/` following section 7 of `.ai-rules.md`. Include the log path in the final response. If writing is prohibited or blocked, explain the limitation instead.
+- **Back Office Parity (`BACKEND_PARITY_AUDIT.md`)**: **`14/14` modules `[x] Done`** — Batches A #1–#5 (Dashboard, Settings, Spaces, Content M13, Artworks), B #6–#8 (Exhibitions `space_id` migration, Artists `artist_awards` migration, Journal parity columns migration), and C #9–#11 (Server-side Data Portability + Phase 05C P1 Customer Master 7-table & Orders/Payments 6-table migrations).
+- **E2E Backend-to-Frontend Integration (`E2E_INTEGRATION_AUDIT.md`)**: **`14/14` items `[x] Wired & Verified`** — Global `$siteSettings`, fail-closed Wine Mode gate, server-rendered payment methods, Shop, Events/Exhibitions, Journal (with SEO/OG meta), Home, Newsletter Popup, Sansai, Contact (`POST /contact/submit` → `enquiries`), and Artist Profile extras (`current_exhibitions`, `awards`).
+- **Database Migrations**: **10 forward-only migrations** (`000001`–`000010`, `batch=8`) applied on both `space_gallery_test` and `space_gallery_dev` (MariaDB `11.4.14` on `127.0.0.1:3307`; target compatibility MariaDB `10.6.28+`).
+- **Verification**:
+  - `php tests\p06a1_acceptance.php`: `PASS=35 FAIL=0`
+  - `php tests\p06b_acceptance.php`: `PASS=14 FAIL=0`
+  - `php tests\smoke.php`: `PASS` (including HTTP `404` checks on `/wine` and `/wine-detail`)
+  - 5-point Incognito E2E Smoke Test (`http://localhost:8080`): **`5/5 PASS`** (including live CSRF+DB persistence for `enquiries`, `newsletter_subscriptions`, and `consent_events`, zero log errors).
 
 ---
 
-## 3. Workspace Structure Overview
+## 3. Verified CLI Commands for Agents
 
-- `app/Views/frontend/` and `app/Views/backend/` — editable CI4 templates, each with a shared `layouts/` directory
-- `public/assets/` and `public/assets/admin/` — storefront and Back Office assets. Serve only `public/`.
-- `All Document/` — Business and menu reference documentation (read-only unless explicitly instructed)
-- `docs/` — AI onboarding context (`PROJECT-CONTEXT.md`) and status tracking (`PROJECT-STATUS.md`)
+- **Check migration status (DEV — uses `sg_migrator`, never `spark migrate`):**
+  ```powershell
+  php tools\ci4\migrate.php --group=migration_dev --confirm-db=space_gallery_dev --action=status
+  ```
+- **Apply pending migrations (TEST / DEV):**
+  ```powershell
+  php tools\ci4\migrate.php --group=migration_test --confirm-db=space_gallery_test --action=up
+  php tools\ci4\migrate.php --group=migration_dev --confirm-db=space_gallery_dev --action=up
+  ```
+- **Start local development server:**
+  ```powershell
+  php spark serve --port=8080
+  ```
+- **Run acceptance & smoke suites:**
+  ```powershell
+  php tests\p06b_acceptance.php
+  php tests\smoke.php
+  ```
 
-> **Legacy Reference Protection**: `FrontEnd/first Version/` and `BackEnd/FirstVersion/` are **Reference-only**. Do not modify, delete, move, or promote them to active source without explicit approval.
+### Git Hygiene Reminder
+
+**NEVER** commit or stage:
+- `.env` (contains local credentials)
+- `writable/` logs, sessions, or cache files
+- Local one-off dev helper scripts such as `tools/ci4/reset_dev_admin_password.ps1` / `tools/ci4/reset_dev_admin_password.php`
+
+---
+
+## 4. Mandatory Context Reading Order
+
+1. `AGENTS.md` (this file — entry point & verified commands)
+2. `.ai-rules.md` (governance, MariaDB single-source-of-truth & security invariants)
+3. `BACKEND_PARITY_AUDIT.md` & `E2E_INTEGRATION_AUDIT.md` (module & integration status)
+4. `docs/PROJECT-CONTEXT.md` (architecture, stack, inventory, and data flow)
+5. `docs/PROJECT-STATUS.md` (implementation status, risks, and open questions)
+6. `README.md` (overview, setup, and deployment checklist)
+
+### Mandatory AI Work Log
+
+Before reporting the outcome of each project task, create or update its Markdown work log in `docs/work-logs/` following section 6 of `.ai-rules.md`. Include the log path in the final response.

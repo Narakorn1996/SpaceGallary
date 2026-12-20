@@ -200,7 +200,7 @@
 <?= $this->endSection() ?>
 
 <?= $this->section('content') ?>
-<section class="page on" id="wine-page">
+<section class="page on" id="wine-page" data-wine-enabled="<?= ! empty($siteSettings['wineEnabled']) ? '1' : '0' ?>" data-wine-age-gate="<?= ! empty($wineAgeGateEnabled) ? '1' : '0' ?>" data-wine-min-age="<?= (int) ($wineMinimumAge ?? 20) ?>">
 <div class="wrap">
   
   <div class="wine-hero">

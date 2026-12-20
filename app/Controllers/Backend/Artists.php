@@ -15,6 +15,7 @@ class Artists extends BaseController
         'gallery'      => 'artist_gallery_images',
         'videos'       => 'artist_videos',
         'social-links' => 'artist_social_links',
+        'awards'       => 'artist_awards',
     ];
 
     public function index(): string
@@ -44,8 +45,9 @@ class Artists extends BaseController
         }
 
         return view('backend/artists/form', [
-            'page'     => 'artist-form',
-            'dbArtist' => $artist,
+            'page'       => 'artist-form',
+            'dbArtist'   => $artist,
+            'dbArtworks' => (new \App\Services\ArtworkService())->listAll(),
         ]);
     }
 
@@ -60,11 +62,17 @@ class Artists extends BaseController
             $payload = $this->request->getPost();
             if ($id > 0) {
                 $res = $service->updateArtist($id, $payload, $actorId, $expectedToken !== '' ? $expectedToken : null, true);
+                if (array_key_exists('is_published', $payload)) {
+                    $service->setPublished($id, ! empty($payload['is_published']), $actorId);
+                }
                 $msg = $res['changed'] ? 'บันทึกการแก้ไขข้อมูลศิลปินเรียบร้อยแล้ว' : 'ไม่มีการเปลี่ยนแปลงข้อมูล';
                 return redirect()->to(site_url('backend/artists/form?id=' . $id))->with('success', $msg);
             }
 
             $created = $service->createArtist($payload, $actorId);
+            if (! empty($payload['is_published'])) {
+                $service->setPublished((int) $created['id'], true, $actorId);
+            }
             return redirect()->to(site_url('backend/artists/form?id=' . $created['id']))->with('success', 'สร้างโปรไฟล์ศิลปินเรียบร้อยแล้ว');
         } catch (\Throwable $e) {
             return redirect()->back()->withInput()->with('error', $e->getMessage());

@@ -161,7 +161,7 @@
 <?= $this->include('frontend/layouts/cart') ?>
 <?= $this->include('frontend/layouts/footer') ?>
 <div class="toast" id="toast"></div>
-<script src="<?= base_url('assets/js/main.js') ?>"></script>
+<script src="<?= base_url('assets/js/main.js') ?>?v=<?= @filemtime(FCPATH . 'assets/js/main.js') ?: '1' ?>"></script>
 <script>
 function openSplashModal() { var m = document.getElementById('splashModal'); if (m) m.style.display = 'flex'; }
 function closeSplashModal() { var m = document.getElementById('splashModal'); if (m) m.style.display = 'none'; }

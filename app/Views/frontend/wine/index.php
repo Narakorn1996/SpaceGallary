@@ -339,7 +339,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="<?= base_url('assets/js/data.js') ?>"></script>
-<script src="<?= base_url('assets/js/main.js') ?>"></script>
+<script src="<?= base_url('assets/js/main.js') ?>?v=<?= @filemtime(FCPATH . 'assets/js/main.js') ?: '1' ?>"></script>
 <script>
 // SVG Bottle Generator matching Kermit Lynch visual elegance
 function getWineSvg(w, heightPx = 250) {

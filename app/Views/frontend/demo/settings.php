@@ -115,7 +115,7 @@
 
 <div class="toast" id="toast"></div>
 <script src="<?= base_url('assets/js/data.js') ?>"></script>
-<script src="<?= base_url('assets/js/main.js') ?>"></script>
+<script src="<?= base_url('assets/js/main.js') ?>?v=<?= @filemtime(FCPATH . 'assets/js/main.js') ?: '1' ?>"></script>
 <script>
 (function () {
   const svc = window.THE_SPACE_SETTINGS_SERVICE;

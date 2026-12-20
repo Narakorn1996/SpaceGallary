@@ -143,7 +143,7 @@
 <?= $this->include('frontend/layouts/footer') ?>
 <div class="toast" id="toast"></div>
 
-<script src="<?= base_url('assets/js/main.js') ?>"></script>
+<script src="<?= base_url('assets/js/main.js') ?>?v=<?= @filemtime(FCPATH . 'assets/js/main.js') ?: '1' ?>"></script>
 <script>
 (function () {
   var pm = document.getElementById('pm');

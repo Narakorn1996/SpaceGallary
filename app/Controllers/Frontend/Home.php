@@ -38,6 +38,17 @@ class Home extends BaseController
             ));
         }
 
+        $heroSec = $sections['home_hero'] ?? null;
+        $homeTitle = $wineOn
+            ? 'The Collected Space — Art · Wine · Policy · Way of Life · Health'
+            : 'The Collected Space — Art · Policy · Way of Life · Health';
+        $homeDesc = trim((string) ($heroSec['body_en'] ?? ($wineOn
+            ? 'Where art meets wine, public policy meets the way we live, and health is part of the conversation.'
+            : 'Where art, public policy, the way we live, and health meet in conversation.')));
+        $homeImg = ($heroSec && ! empty($heroSec['hero_media_uid']))
+            ? site_url('media/' . rawurlencode((string) $heroSec['hero_media_uid']))
+            : '';
+
         return view('frontend/home/index', [
             'page'          => 'index',
             'siteSettings'  => $this->siteSettings,
@@ -46,6 +57,15 @@ class Home extends BaseController
             'dbJournals'    => array_slice($journals, 0, 3),
             'dbExhibitions' => array_slice($exhibitions, 0, 3),
             'pillarLabels'  => JournalService::PILLAR_LABELS,
+            'seo'           => [
+                'title'          => $homeTitle,
+                'description'    => $homeDesc,
+                'og_title'       => $homeTitle,
+                'og_description' => $homeDesc,
+                'og_url'         => site_url('/'),
+                'og_image'       => $homeImg,
+                'canonical'      => site_url('/'),
+            ],
         ]);
     }
 }

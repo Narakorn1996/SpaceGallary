@@ -858,6 +858,20 @@ class ArtistService
             $artist['current_exhibitions'] = [];
         }
 
+        // Linked Artworks (published-only on frontend, all on backend)
+        $awBuilder = $this->db->table('artworks aw')
+            ->select('aw.id, aw.artwork_code, aw.title_en, aw.medium_tech, aw.dimensions, aw.year_label, aw.price_usd, aw.is_price_tbc, aw.status, aw.is_published, aw.show_in_shop, aw.display_order, m.media_uid AS main_media_uid')
+            ->join('media_assets m', 'm.id = aw.main_media_id', 'left')
+            ->where('aw.artist_id', $id);
+        if ($publishedOnly) {
+            $awBuilder->where('aw.is_published', 1);
+        }
+        $artist['artworks'] = $awBuilder
+            ->orderBy('aw.display_order', 'ASC')
+            ->orderBy('aw.id', 'DESC')
+            ->get()
+            ->getResultArray();
+
         return $artist;
     }
 

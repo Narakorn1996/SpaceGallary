@@ -42,3 +42,8 @@ Thumbs.db
 /vendor/
 /writable/*/*
 !/writable/*/index.html
+!/writable/uploads/.gitkeep
+!/writable/uploads/media/
+/writable/uploads/media/*
+!/writable/uploads/media/.gitkeep
+!/writable/uploads/media/index.html

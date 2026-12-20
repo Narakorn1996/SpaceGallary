@@ -1,158 +1,266 @@
 <?= $this->extend('frontend/layouts/main') ?>
+<?php
+  $artworks    = is_array($dbArtworks ?? null) ? $dbArtworks : [];
+  $selected    = is_array($selectedArtwork ?? null) ? $selectedArtwork : null;
+  $requestedId = (string) ($requestedId ?? '');
+  $selImg      = ($selected && ! empty($selected['main_media_uid']))
+      ? site_url('media/' . rawurlencode((string) $selected['main_media_uid']))
+      : '';
+  $selPrice = '';
+  if ($selected) {
+      if ((int) ($selected['is_price_tbc'] ?? 0) === 1 || $selected['price_usd'] === null || $selected['price_usd'] === '') {
+          $selPrice = 'Price TBC';
+      } else {
+          $selPrice = '$' . number_format((float) $selected['price_usd'], 0) . ' USD';
+      }
+  }
+  $selStatus = $selected ? ucfirst(strtolower((string) ($selected['status'] ?? 'available'))) : '';
+?>
 <?= $this->section('head') ?>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Artwork Enquiry — The Space</title>
+<title>Artwork Enquiry — The Collected Space</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans+Thai:wght@300;400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?= base_url('assets/css/style.css') ?>">
 <?= $this->endSection() ?>
 
 <?= $this->section('content') ?>
-<section class="page on" id="artwork-enquiry">
+<section class="page on" id="artwork-enquiry" data-db-authoritative="1">
   <div class="wrap">
     <div style="margin-bottom: 24px;">
       <a href="<?= site_url('shop') ?>" class="btn ghost" style="padding: 8px 18px; font-size: 11px;">← Back to Shop</a>
     </div>
 
     <div class="g2" style="align-items: flex-start; gap: 50px;">
-      
+
       <!-- Artwork Details Card -->
       <div style="background: var(--white); padding: 36px; border: 1px solid #d9d0bf;">
-        <div class="eyebrow" id="enq-art-eyebrow">Original Artwork</div>
-        <h2 id="enq-art-title" style="font-size: 38px; margin-bottom: 6px; line-height: 1.15;">Select an artwork</h2>
-        <div id="enq-art-th" style="font-size: 16px; color: #6b625b; margin-bottom: 14px;"></div>
-        <div id="enq-art-price" style="font-size: 24px; font-weight: 500; color: var(--teak); margin-bottom: 20px;"></div>
-        
-        <div style="background: var(--paper); padding: 20px; border: 1px solid #ddd5c6; margin-bottom: 24px; text-align: center;" id="enq-art-img-wrap">
-          <img id="enq-art-img" style="max-width: 100%; max-height: 420px; object-fit: contain; filter: drop-shadow(0 12px 20px rgba(40,25,15,.25));">
-          <div id="enq-art-extra-strip" style="display:none;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;"></div>
-        </div>
-        
-        <div id="enq-art-table-wrap" style="border-top: 1px solid #ddd5c6; padding-top: 20px;">
-          <table style="width: 100%; font-size: 14px; border-collapse: collapse;" id="enq-art-table">
-            <!-- Table details filled dynamically -->
-          </table>
-        </div>
-
-        <div id="enq-art-desc-wrap" style="display:none;border-top: 1px solid #ddd5c6; padding-top: 18px; margin-top: 18px;">
-          <div class="eyebrow" style="margin-bottom: 6px;">Artwork Notes</div>
-          <p id="enq-art-desc" style="font-size: 14px; color: #5a524c; line-height: 1.6; margin: 0;"></p>
-        </div>
-
-        <!-- Artwork Video (Rendered strictly when Artwork Record has a valid video URL) -->
-        <div style="display: none; border-top: 1px solid #ddd5c6; padding-top: 24px; margin-top: 24px;" id="enq-video-section">
-          <div class="pm-video-header" style="margin-bottom: 12px;">
-            <div>
-              <div class="eyebrow" id="enq-video-provider" style="margin-bottom: 4px;">Artwork Video</div>
-              <h3 id="enq-video-title" style="font-size: 20px; margin: 0; font-weight: 500; display: none;"></h3>
-            </div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <button type="button" class="btn ghost" id="enq-video-toggle-btn" style="padding: 8px 14px; font-size: 11px;" aria-expanded="false">▶ Watch Video</button>
-              <a id="enq-video-link" href="#" target="_blank" rel="noopener noreferrer" class="btn ghost" style="padding: 8px 14px; font-size: 11px;">Open Video ↗</a>
+        <?php if (! $selected): ?>
+          <div style="background:#FFEBEE;border:1px solid #EF9A9A;color:#8E2B26;padding:12px 14px;border-radius:4px;font-size:13px;margin-bottom:14px;">
+            <?= $requestedId !== ''
+                ? esc('Artwork "' . $requestedId . '" is currently unavailable or not found.')
+                : 'No artworks are currently available for enquiry.' ?>
+            <div style="margin-top:10px;">
+              <a href="<?= site_url('shop') ?>" class="btn ghost" style="padding:8px 14px;font-size:11px;">Browse Available Works</a>
             </div>
           </div>
-          <div id="enq-video-slot" style="display: none;"></div>
-        </div>
+          <div class="eyebrow">Artwork Unavailable</div>
+          <h2 style="font-size: 38px; margin-bottom: 6px; line-height: 1.15;">Requested artwork is unavailable</h2>
+        <?php else: ?>
+          <?php
+            $artistName = (string) ($selected['artist_name_en'] ?? 'The Space Artist');
+            $series     = trim((string) ($selected['series_theme'] ?? ''));
+          ?>
+          <div class="eyebrow"><?= esc($series !== '' ? "{$artistName} · {$series}" : $artistName) ?></div>
+          <h2 style="font-size: 38px; margin-bottom: 6px; line-height: 1.15;"><?= esc((string) ($selected['title_en'] ?? $selected['artwork_code'])) ?></h2>
+          <?php if (! empty($selected['title_th'])): ?>
+            <div style="font-size: 16px; color: #6b625b; margin-bottom: 14px;"><?= esc((string) $selected['title_th']) ?></div>
+          <?php endif; ?>
+          <div style="font-size: 24px; font-weight: 500; color: var(--teak); margin-bottom: 20px;">
+            <?php if ($selStatus === 'Available'): ?>
+              <?= esc($selPrice) ?>
+            <?php else: ?>
+              <span class="st"><?= esc($selStatus) ?></span>
+            <?php endif; ?>
+          </div>
 
-        <div id="enq-guarantee-box" style="background: var(--paper); padding: 18px; border: 1px solid #ddd5c6; margin-top: 24px; font-size: 13px; color: #5a524c; line-height: 1.7;">
-          <strong>Gallery Guarantee:</strong> Every original work comes with an official Certificate of Authenticity signed by the artist. Physical viewing available at Sansai Art Space by appointment.
-        </div>
+          <div style="background: var(--paper); padding: 20px; border: 1px solid #ddd5c6; margin-bottom: 24px; text-align: center;">
+            <?php if ($selImg !== ''): ?>
+              <img id="enq-art-img" src="<?= esc($selImg, 'attr') ?>" alt="<?= esc((string) ($selected['title_en'] ?? 'Artwork'), 'attr') ?>" style="max-width: 100%; max-height: 420px; object-fit: contain; filter: drop-shadow(0 12px 20px rgba(40,25,15,.25));">
+            <?php else: ?>
+              <div style="padding:48px 16px;color:var(--stone);font-size:13px;">Image forthcoming</div>
+            <?php endif; ?>
+            <?php
+              $extraImages = is_array($selected['images'] ?? null) ? $selected['images'] : [];
+              if (! empty($extraImages)):
+            ?>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;">
+                <?php if ($selImg !== ''): ?>
+                  <button type="button" title="Main image" onclick="document.getElementById('enq-art-img').src=this.dataset.src" data-src="<?= esc($selImg, 'attr') ?>" style="width:52px;height:52px;padding:2px;border:1px solid #cfc5b3;background:#fff;border-radius:3px;cursor:pointer;">
+                    <img src="<?= esc($selImg, 'attr') ?>" alt="Main image" style="width:100%;height:100%;object-fit:cover;display:block;">
+                  </button>
+                <?php endif; ?>
+                <?php foreach ($extraImages as $img): ?>
+                  <?php if (! empty($img['media_uid'])): ?>
+                    <?php $thumbUrl = site_url('media/' . rawurlencode((string) $img['media_uid'])); ?>
+                    <button type="button" title="<?= esc((string) ($img['role'] ?? 'Additional image'), 'attr') ?>" onclick="const main=document.getElementById('enq-art-img');if(main)main.src=this.dataset.src" data-src="<?= esc($thumbUrl, 'attr') ?>" style="width:52px;height:52px;padding:2px;border:1px solid #cfc5b3;background:#fff;border-radius:3px;cursor:pointer;">
+                      <img src="<?= esc($thumbUrl, 'attr') ?>" alt="<?= esc((string) ($img['role'] ?? 'Detail'), 'attr') ?>" style="width:100%;height:100%;object-fit:cover;display:block;">
+                    </button>
+                  <?php endif; ?>
+                <?php endforeach; ?>
+              </div>
+            <?php endif; ?>
+          </div>
+
+          <div style="border-top: 1px solid #ddd5c6; padding-top: 20px;">
+            <table style="width: 100%; font-size: 14px; border-collapse: collapse;">
+              <?php
+                $metaRows = [
+                    'Artist'         => $artistName,
+                    'Original Title' => $selected['title_th'] ?? '',
+                    'Series'         => $selected['series_theme'] ?? '',
+                    'Medium'         => $selected['medium_tech'] ?? '',
+                    'Dimensions'     => $selected['dimensions'] ?? '',
+                    'Year'           => $selected['year_label'] ?? '',
+                    'Status'         => $selStatus,
+                    'Location'       => 'Sansai Art Space, Chiang Mai',
+                    'Reference No.'  => $selected['artwork_code'] ?? '',
+                ];
+                foreach ($metaRows as $label => $val):
+                    if (trim((string) $val) === '') continue;
+              ?>
+                <tr>
+                  <td style="padding: 7px 0; border-bottom: 1px solid #ddd5c6; color: var(--stone); width: 38%;"><?= esc($label) ?></td>
+                  <td style="padding: 7px 0; border-bottom: 1px solid #ddd5c6; font-weight: 500;"><?= esc((string) $val) ?></td>
+                </tr>
+              <?php endforeach; ?>
+            </table>
+          </div>
+
+          <?php if (! empty($selected['description_en'])): ?>
+            <div style="border-top: 1px solid #ddd5c6; padding-top: 18px; margin-top: 18px;">
+              <div class="eyebrow" style="margin-bottom: 6px;">Artwork Notes</div>
+              <p style="font-size: 14px; color: #5a524c; line-height: 1.6; margin: 0;"><?= nl2br(esc((string) $selected['description_en'])) ?></p>
+            </div>
+          <?php endif; ?>
+
+          <?php if (! empty($selected['video_url'])): ?>
+            <div style="border-top: 1px solid #ddd5c6; padding-top: 20px; margin-top: 20px;">
+              <div class="eyebrow" style="margin-bottom: 6px;">Artwork Video</div>
+              <?php if (! empty($selected['video_title'])): ?>
+                <h3 style="font-size: 18px; margin: 0 0 10px; font-weight: 500;"><?= esc((string) $selected['video_title']) ?></h3>
+              <?php endif; ?>
+              <a href="<?= esc((string) $selected['video_url'], 'attr') ?>" target="_blank" rel="noopener noreferrer" class="btn ghost" style="padding: 8px 14px; font-size: 11px;">Open Video ↗</a>
+            </div>
+          <?php endif; ?>
+
+          <div style="background: var(--paper); padding: 18px; border: 1px solid #ddd5c6; margin-top: 24px; font-size: 13px; color: #5a524c; line-height: 1.7;">
+            <strong>Gallery Guarantee:</strong> Every original work comes with an official Certificate of Authenticity signed by the artist. Physical viewing available at Sansai Art Space by appointment.
+          </div>
+        <?php endif; ?>
       </div>
 
       <!-- Enquiry Form -->
       <div style="background: var(--paper); padding: 36px; border: 1px solid #d9d0bf;" id="enquiry-form-container">
-        <div class="eyebrow">Acquisition & Consultation</div>
+        <div class="eyebrow">Acquisition &amp; Consultation</div>
         <h2 style="font-size: 32px; margin-bottom: 8px;">Artwork Enquiry</h2>
         <p class="note" style="margin-bottom: 24px;">Please complete the form below. A gallery representative will respond within 24 hours.</p>
 
-        <form id="art-enquiry-form" onsubmit="handleEnquirySubmit(event)">
-          <input type="hidden" id="enq-artwork-id" value="">
-          <input type="hidden" id="enq-artist-id" value="">
-          <div style="margin-bottom: 16px;">
-            <label style="display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; font-weight: 500;">Selected Artwork</label>
-            <select class="f" id="enq-select" onchange="syncArtSelection(this.value)" required>
-              <!-- Options populated by JS -->
-            </select>
-          </div>
-
-          <div style="margin-bottom: 16px;">
-            <label style="display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; font-weight: 500;">Nature of Enquiry</label>
-            <select class="f" id="enq-type" required>
-              <option value="Price & Purchase Terms" selected>Price & Purchase Terms</option>
-              <option value="Certificate of Authenticity & Provenance">Certificate of Authenticity & Provenance</option>
-              <option value="Insured Shipping & Custom Crating Quote">Insured Shipping & Custom Crating Quote</option>
-              <option value="Framing & Conservation Options">Framing & Conservation Options</option>
-              <option value="Schedule a Private Gallery Viewing">Schedule a Private Viewing at Sansai Art Space</option>
-            </select>
-          </div>
-
-          <div style="margin-bottom: 16px;">
-            <label style="display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; font-weight: 500;">Collector / Inquirer Full Name</label>
-            <input type="text" class="f" id="enq-name" placeholder="First and last name" required>
-          </div>
-
-          <div class="form-grid-2">
-            <div>
-              <label style="display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; font-weight: 500;">Email Address</label>
-              <input type="email" class="f" id="enq-email" placeholder="name@example.com" required>
-            </div>
-            <div>
-              <label style="display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; font-weight: 500;">Phone / LINE ID / WhatsApp</label>
-              <input type="tel" class="f" id="enq-phone" placeholder="08x-xxx-xxxx" required>
+        <?php if (session()->getFlashdata('contact_success')): ?>
+          <div style="background:#E8F5E9;border:1px solid #A5D6A7;color:#2E7D32;padding:16px;border-radius:4px;margin-bottom:20px;" role="status">
+            <div style="font-weight:600;margin-bottom:4px;">Enquiry Received</div>
+            <div><?= esc((string) session()->getFlashdata('contact_success')) ?></div>
+            <?php if (session()->getFlashdata('contact_ref')): ?>
+              <div style="margin-top:8px;font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--teak);"><?= esc((string) session()->getFlashdata('contact_ref')) ?></div>
+            <?php endif; ?>
+            <div style="margin-top:12px;">
+              <a href="<?= site_url('shop') ?>" class="btn ghost" style="padding:8px 16px;font-size:11px;">Browse More Works</a>
             </div>
           </div>
+        <?php endif; ?>
 
-          <div class="form-grid-2">
-            <div>
-              <label style="display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; font-weight: 500;">Destination / City</label>
-              <input type="text" class="f" id="enq-city" placeholder="e.g. Bangkok, Chiang Mai, Overseas" required>
-            </div>
-            <div>
-              <label style="display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; font-weight: 500;">Preferred Contact Channel</label>
-              <select class="f" id="enq-channel">
-                <option value="Email" selected>Email</option>
-                <option value="LINE">LINE</option>
-                <option value="Phone Call">Phone Call</option>
-                <option value="WhatsApp">WhatsApp</option>
+        <?php if (session()->getFlashdata('contact_error')): ?>
+          <div style="background:#FDF2F2;border:1px solid #F5C2C2;color:#8E2B26;padding:12px 14px;border-radius:4px;margin-bottom:20px;" role="alert">
+            <?= esc((string) session()->getFlashdata('contact_error')) ?>
+          </div>
+        <?php endif; ?>
+
+        <?php if (! empty($artworks)): ?>
+          <form id="art-enquiry-form" method="post" action="<?= site_url('contact/submit') ?>">
+            <?= csrf_field() ?>
+            <input type="hidden" name="contact_channel" value="artwork_enquiry">
+            <input type="hidden" name="return_to" value="enquiry">
+            <input type="hidden" name="artwork_id" value="<?= $selected ? (int) $selected['id'] : '' ?>">
+
+            <div style="margin-bottom: 16px;">
+              <label for="enq-select" style="display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; font-weight: 500;">Selected Artwork</label>
+              <select class="f" id="enq-select" onchange="if(this.value) window.location.href='<?= esc(site_url('enquiry'), 'js') ?>?id=' + encodeURIComponent(this.value)" required>
+                <?php foreach ($artworks as $aw): ?>
+                  <?php
+                    $isSel = $selected && (int) $selected['id'] === (int) $aw['id'];
+                    $awPrice = ((int) ($aw['is_price_tbc'] ?? 0) === 1 || $aw['price_usd'] === null || $aw['price_usd'] === '')
+                        ? 'Price TBC'
+                        : '$' . number_format((float) $aw['price_usd'], 0) . ' USD';
+                    $awLabel = ($aw['title_en'] ?? $aw['artwork_code'])
+                        . (! empty($aw['title_th']) ? ' (' . $aw['title_th'] . ')' : '')
+                        . ' — ' . ($aw['artist_name_en'] ?? 'The Space Artist')
+                        . ' — ' . (strtolower((string) ($aw['status'] ?? 'available')) === 'available' ? $awPrice : ucfirst((string) $aw['status']));
+                  ?>
+                  <option value="<?= (int) $aw['id'] ?>" <?= $isSel ? 'selected' : '' ?>><?= esc($awLabel) ?></option>
+                <?php endforeach; ?>
               </select>
             </div>
-          </div>
 
-          <div style="margin-bottom: 20px;">
-            <label style="display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; font-weight: 500;">Specific Questions or Message (Optional)</label>
-            <textarea class="f" id="enq-message" rows="3" style="resize: vertical;" placeholder="Inquire about delivery timeline, custom framing, or payment installments..."></textarea>
-          </div>
+            <div style="margin-bottom: 16px;">
+              <label for="enq-type" style="display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; font-weight: 500;">Nature of Enquiry</label>
+              <select class="f" id="enq-type" name="enquiry_type" required>
+                <?php
+                  $oldType = (string) old('enquiry_type', 'Price & Purchase Terms');
+                  $types = [
+                      'Price & Purchase Terms',
+                      'Certificate of Authenticity & Provenance',
+                      'Insured Shipping & Custom Crating Quote',
+                      'Framing & Conservation Options',
+                      'Schedule a Private Gallery Viewing',
+                  ];
+                  foreach ($types as $t):
+                ?>
+                  <option value="<?= esc($t, 'attr') ?>" <?= $oldType === $t ? 'selected' : '' ?>><?= esc($t) ?></option>
+                <?php endforeach; ?>
+              </select>
+            </div>
 
-          <div style="margin-bottom: 24px; font-size: 13px; color: var(--stone);">
-            <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer;">
-              <input type="checkbox" checked required style="margin-top: 3px;">
-              <span>I consent to the processing of my contact details for this inquiry in accordance with the gallery privacy policy.</span>
-            </label>
-          </div>
+            <div style="margin-bottom: 16px;">
+              <label for="enq-name" style="display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; font-weight: 500;">Collector / Inquirer Full Name *</label>
+              <input type="text" class="f" id="enq-name" name="name" placeholder="First and last name" required value="<?= esc((string) old('name')) ?>">
+            </div>
 
-          <div style="display: flex; gap: 12px;">
-            <button type="submit" class="btn" style="flex: 1; padding: 14px; font-size: 13px;">Submit Enquiry</button>
-            <button type="button" class="btn ghost" id="enq-addcart-btn" onclick="addCurrentToCart()">Add to Cart</button>
-          </div>
-        </form>
+            <div class="form-grid-2">
+              <div>
+                <label for="enq-email" style="display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; font-weight: 500;">Email Address *</label>
+                <input type="email" class="f" id="enq-email" name="email" placeholder="name@example.com" required value="<?= esc((string) old('email')) ?>">
+              </div>
+              <div>
+                <label for="enq-phone" style="display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; font-weight: 500;">Phone / LINE ID / WhatsApp *</label>
+                <input type="tel" class="f" id="enq-phone" name="phone" placeholder="08x-xxx-xxxx" required value="<?= esc((string) old('phone')) ?>">
+              </div>
+            </div>
 
-        <!-- Confirmation State View -->
-        <div id="enquiry-success" style="display: none; padding-top: 10px;">
-          <span class="pill" style="border-color: var(--leaf); color: var(--leaf); margin-bottom: 16px;">Enquiry Received</span>
-          <h3 style="font-size: 26px; margin-bottom: 12px;">Thank you for your inquiry.</h3>
-          <p style="font-size: 15px; color: #5a524c; margin-bottom: 24px;">
-            A dedicated gallery curator will review your inquiry and contact you via your preferred channel with full provenance details and acquisition terms.
-          </p>
-          <div style="background: var(--white); padding: 20px; border: 1px solid #d9d0bf; margin-bottom: 24px;">
-            <div style="font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--stone); margin-bottom: 4px;">Inquiry Reference</div>
-            <div id="res-enq-ref" style="font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 600; color: var(--teak);">ENQ-2026-7731</div>
-            <div id="res-enq-summary" style="margin-top: 10px; font-size: 14px;"></div>
-          </div>
-          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-            <a href="<?= site_url('shop') ?>" class="btn ghost">Browse More Works</a>
-            <a href="javascript:void(0)" onclick="toggleCart(true)" class="btn">View My Cart</a>
-          </div>
-        </div>
+            <div class="form-grid-2">
+              <div>
+                <label for="enq-city" style="display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; font-weight: 500;">Destination / City *</label>
+                <input type="text" class="f" id="enq-city" name="city" placeholder="e.g. Bangkok, Chiang Mai, Overseas" required value="<?= esc((string) old('city')) ?>">
+              </div>
+              <div>
+                <label for="enq-channel" style="display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; font-weight: 500;">Preferred Contact Channel</label>
+                <select class="f" id="enq-channel" name="preferred_channel">
+                  <?php
+                    $oldPref = (string) old('preferred_channel', 'Email');
+                    foreach (['Email', 'LINE', 'Phone Call', 'WhatsApp'] as $ch):
+                  ?>
+                    <option value="<?= esc($ch, 'attr') ?>" <?= $oldPref === $ch ? 'selected' : '' ?>><?= esc($ch) ?></option>
+                  <?php endforeach; ?>
+                </select>
+              </div>
+            </div>
 
+            <div style="margin-bottom: 20px;">
+              <label for="enq-message" style="display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; font-weight: 500;">Specific Questions or Message (Optional)</label>
+              <textarea class="f" id="enq-message" name="message" rows="3" style="resize: vertical;" placeholder="Inquire about delivery timeline, custom framing, or payment installments..."><?= esc((string) old('message')) ?></textarea>
+            </div>
+
+            <div style="margin-bottom: 24px; font-size: 13px; color: var(--stone);">
+              <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer;">
+                <input type="checkbox" name="consent" value="1" required style="margin-top: 3px;">
+                <span>I consent to the processing of my contact details for this inquiry in accordance with the gallery <a href="<?= site_url('privacy-pdpa') ?>" style="color:var(--teak);text-decoration:underline;">privacy policy</a>.</span>
+              </label>
+            </div>
+
+            <div style="display: flex; gap: 12px;">
+              <button type="submit" class="btn" style="flex: 1; padding: 14px; font-size: 13px;">Submit Enquiry</button>
+              <a href="<?= site_url('shop') ?>" class="btn ghost">Back to Shop</a>
+            </div>
+          </form>
+        <?php endif; ?>
       </div>
 
     </div>
@@ -162,346 +270,6 @@
 <?= $this->include('frontend/layouts/cart') ?>
 <?= $this->include('frontend/layouts/footer') ?>
 
-<!-- toast -->
 <div class="toast" id="toast"></div>
-
-<script src="<?= base_url('assets/js/data.js') ?>"></script>
 <script src="<?= base_url('assets/js/main.js') ?>"></script>
-<script>
-let currentWork = null;
-let enqImgSeq = 0;
-let activeEnqParsedVideo = null;
-
-function getPublicEnquiryArtworks() {
-  const cat = window.THE_SPACE_CATALOG_SERVICE ? window.THE_SPACE_CATALOG_SERVICE.getCatalog() : null;
-  if (!cat) return (typeof works !== 'undefined' ? works : []);
-  const artistMap = new Map((cat.artists || []).map(a => [a.id, a]));
-  return (cat.artworks || []).filter(w => {
-    if (!w || w.published === false) return false;
-    const artist = artistMap.get(w.artistId);
-    return Boolean(artist && artist.published !== false && !artist.archived);
-  });
-}
-
-function closeEnquiryVideo() {
-  const slot = $('enq-video-slot');
-  if (slot) {
-    slot.innerHTML = '';
-    slot.style.display = 'none';
-  }
-  const btn = $('enq-video-toggle-btn');
-  if (btn) {
-    btn.textContent = '▶ Watch Video';
-    btn.setAttribute('aria-expanded', 'false');
-  }
-}
-
-function openEnquiryVideo(parsed, titleText) {
-  if (!parsed || !parsed.valid) return;
-  const slot = $('enq-video-slot');
-  const btn = $('enq-video-toggle-btn');
-  if (!slot) return;
-  const esc = window.escapeHtml || (s => String(s ?? ''));
-  const frameCls = parsed.isVertical ? 'pm-video-frame-vertical' : 'pm-video-frame-16x9';
-  slot.innerHTML = `
-    <div class="${frameCls}">
-      <iframe src="${esc(parsed.embedUrl)}" title="${esc(titleText || 'Artwork Video')}" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-    </div>
-    <div class="note" style="margin-top:8px;">Player opened. If playback is restricted by the provider or offline environment, use the external link above.</div>
-  `;
-  slot.style.display = 'block';
-  if (btn) {
-    btn.textContent = 'Hide Video';
-    btn.setAttribute('aria-expanded', 'true');
-  }
-}
-
-function renderUnavailableEnquiryState(requestedId) {
-  currentWork = null;
-  closeEnquiryVideo();
-  if ($('enq-artwork-id')) $('enq-artwork-id').value = '';
-  if ($('enq-artist-id')) $('enq-artist-id').value = '';
-  $('enq-art-eyebrow').textContent = 'Artwork Unavailable';
-  $('enq-art-title').textContent = 'Requested artwork is unavailable';
-  if ($('enq-art-th')) { $('enq-art-th').textContent = ''; $('enq-art-th').style.display = 'none'; }
-  if ($('enq-art-price')) { $('enq-art-price').textContent = ''; $('enq-art-price').style.display = 'none'; }
-  if ($('enq-art-img-wrap')) $('enq-art-img-wrap').style.display = 'none';
-  if ($('enq-art-table-wrap')) $('enq-art-table-wrap').style.display = 'none';
-  if ($('enq-art-desc-wrap')) $('enq-art-desc-wrap').style.display = 'none';
-  if ($('enq-video-section')) $('enq-video-section').style.display = 'none';
-  if ($('enq-guarantee-box')) $('enq-guarantee-box').style.display = 'none';
-  if ($('enq-addcart-btn')) $('enq-addcart-btn').style.display = 'none';
-  if ($('art-enquiry-form')) $('art-enquiry-form').style.display = 'none';
-
-  const card = $('enq-art-eyebrow')?.parentNode;
-  if (card && !$('enq-unavailable-notice')) {
-    const n = document.createElement('div');
-    n.id = 'enq-unavailable-notice';
-    n.style.cssText = 'background:#FFEBEE;border:1px solid #EF9A9A;color:#8E2B26;padding:12px 14px;border-radius:4px;font-size:13px;margin-bottom:14px;';
-    n.textContent = requestedId
-      ? `Artwork "${requestedId}" is currently unavailable or not found.`
-      : 'No artworks are currently available for enquiry.';
-    const cta = document.createElement('div');
-    cta.style.marginTop = '10px';
-    cta.innerHTML = '<a href="<?= site_url('shop') ?>" class="btn ghost" style="padding:8px 14px;font-size:11px;">Browse Available Works</a>';
-    n.appendChild(cta);
-    card.insertBefore(n, card.firstChild);
-  }
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  const select = $('enq-select');
-  if (!select) return;
-
-  const catalogWorks = getPublicEnquiryArtworks();
-  const esc = window.escapeHtml || (s => String(s ?? ''));
-
-  select.innerHTML = catalogWorks.map(w => `
-    <option value="${esc(w.id)}">${esc(w.t)}${w.th ? ' (' + esc(w.th) + ')' : ''} — ${esc(w.artistName || 'The Space Artist')} — ${w.st === 'Available' ? fmt(w.p) : esc(w.st || 'Unavailable')}</option>
-  `).join('');
-
-  const params = new URLSearchParams(window.location.search);
-  const workId = params.get('id');
-
-  if (workId !== null) {
-    const trimmedId = String(workId).trim();
-    const found = trimmedId ? catalogWorks.find(w => w.id === trimmedId) : null;
-    if (!found) {
-      renderUnavailableEnquiryState(trimmedId);
-      return;
-    }
-    select.value = found.id;
-    syncArtSelection(found.id);
-    return;
-  }
-
-  if (!catalogWorks.length) {
-    renderUnavailableEnquiryState('');
-    return;
-  }
-
-  select.value = catalogWorks[0].id;
-  syncArtSelection(catalogWorks[0].id);
-});
-
-function syncArtSelection(id) {
-  const seq = ++enqImgSeq;
-  closeEnquiryVideo();
-  const catalogWorks = getPublicEnquiryArtworks();
-  const w = catalogWorks.find(x => x.id === id);
-  if (!w) {
-    renderUnavailableEnquiryState(id || '');
-    return;
-  }
-  currentWork = w;
-  const catalog = window.THE_SPACE_CATALOG_SERVICE ? window.THE_SPACE_CATALOG_SERVICE.getCatalog() : null;
-  const artistObj = catalog ? (catalog.artists || []).find(a => a.id === w.artistId) : null;
-  const artistName = (artistObj && artistObj.name) || w.artistName || 'The Space Artist';
-  const artistId = w.artistId || '';
-  const esc = window.escapeHtml || (s => String(s ?? ''));
-
-  if ($('enq-artwork-id')) $('enq-artwork-id').value = w.id;
-  if ($('enq-artist-id')) $('enq-artist-id').value = artistId;
-  if ($('enq-art-img-wrap')) $('enq-art-img-wrap').style.display = '';
-  if ($('enq-art-table-wrap')) $('enq-art-table-wrap').style.display = '';
-  if ($('enq-guarantee-box')) $('enq-guarantee-box').style.display = '';
-
-  const serStr = String(w.ser || '').trim();
-  $('enq-art-eyebrow').textContent = serStr ? `${artistName} · ${serStr}` : artistName;
-  $('enq-art-title').textContent = w.t || w.id;
-
-  const thEl = $('enq-art-th');
-  const thStr = String(w.th || '').trim();
-  if (thEl) {
-    thEl.textContent = thStr;
-    thEl.style.display = thStr ? '' : 'none';
-  }
-
-  const priceEl = $('enq-art-price');
-  if (priceEl) {
-    priceEl.style.display = '';
-    priceEl.innerHTML = w.st === 'Available' ? fmt(w.p) : `<span class="st">${esc(w.st || 'Unavailable')}</span>`;
-  }
-
-  const imgEl = $('enq-art-img');
-  if (imgEl) {
-    const fallbackImg = (w.img && !String(w.img).startsWith('blob:')) ? w.img : (window.MISSING_MEDIA_SVG || '');
-    imgEl.src = fallbackImg;
-    imgEl.alt = w.t || w.id;
-    imgEl.dataset.artId = w.id;
-    if (w.mainMediaId && window.THE_SPACE_MEDIA_DB) {
-      window.THE_SPACE_MEDIA_DB.getMediaBlobUrl(w.mainMediaId).then(res => {
-        if (seq !== enqImgSeq || imgEl.dataset.artId !== w.id) return;
-        imgEl.src = (res && res.url) ? res.url : (window.MISSING_MEDIA_SVG || fallbackImg);
-      }).catch(() => {
-        if (seq === enqImgSeq && imgEl.dataset.artId === w.id) {
-          imgEl.src = window.MISSING_MEDIA_SVG || fallbackImg;
-        }
-      });
-    }
-  }
-
-  const extraStrip = $('enq-art-extra-strip');
-  if (extraStrip) {
-    extraStrip.innerHTML = '';
-    const pubExtra = (Array.isArray(w.additionalImages) ? w.additionalImages : [])
-      .filter(ex => ex && ex.published !== false && ex.mediaId)
-      .sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
-    if (pubExtra.length && window.THE_SPACE_MEDIA_DB && imgEl) {
-      extraStrip.style.display = 'flex';
-      const addThumb = (label, srcUrl, mediaId) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.title = label || 'View image';
-        btn.style.cssText = 'width:52px;height:52px;padding:2px;border:1px solid #cfc5b3;background:#fff;border-radius:3px;cursor:pointer;';
-        const th = document.createElement('img');
-        th.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
-        th.alt = label || w.t;
-        if (srcUrl) th.src = srcUrl;
-        btn.appendChild(th);
-        btn.onclick = () => { if (th.src) imgEl.src = th.src; };
-        extraStrip.appendChild(btn);
-        if (mediaId) {
-          window.THE_SPACE_MEDIA_DB.getMediaBlobUrl(mediaId).then(r => {
-            if (seq !== enqImgSeq || !th.isConnected) return;
-            th.src = (r && r.url) ? r.url : (window.MISSING_MEDIA_SVG || '');
-          }).catch(() => {
-            if (seq === enqImgSeq && th.isConnected) th.src = window.MISSING_MEDIA_SVG || '';
-          });
-        }
-      };
-      addThumb('Main image', imgEl.src, w.mainMediaId || null);
-      pubExtra.forEach(ex => addThumb(ex.role || 'Additional image', '', ex.mediaId));
-    } else {
-      extraStrip.style.display = 'none';
-    }
-  }
-
-  const rows = [
-    ['Artist', artistName],
-    ['Original Title', w.th],
-    ['Series', w.ser],
-    ['Medium', w.tech],
-    ['Dimensions', w.s],
-    ['Year', w.y],
-    ['Status', w.st],
-    ['Location', 'Sansai Art Space, Chiang Mai'],
-    ['Reference No.', w.id]
-  ].filter(r => r[1] !== undefined && r[1] !== null && String(r[1]).trim() !== '');
-  $('enq-art-table').innerHTML = rows.map(r => `<tr><td style="padding: 7px 0; border-bottom: 1px solid #ddd5c6; color: var(--stone); width: 38%;">${esc(r[0])}</td><td style="padding: 7px 0; border-bottom: 1px solid #ddd5c6; font-weight: 500;">${esc(r[1])}</td></tr>`).join('');
-
-  const descWrap = $('enq-art-desc-wrap');
-  const descEl = $('enq-art-desc');
-  const descStr = String(w.desc || '').trim();
-  if (descWrap && descEl) {
-    if (descStr) {
-      descEl.textContent = descStr;
-      descWrap.style.display = 'block';
-    } else {
-      descEl.textContent = '';
-      descWrap.style.display = 'none';
-    }
-  }
-
-  const videoSec = $('enq-video-section');
-  const rawVideo = w.video ? String(w.video).trim() : '';
-  const parsedVideo = (rawVideo && window.THE_SPACE_VIDEO_SERVICE)
-    ? window.THE_SPACE_VIDEO_SERVICE.parseVideoUrl(rawVideo)
-    : { valid: false };
-  activeEnqParsedVideo = (parsedVideo && parsedVideo.valid) ? parsedVideo : null;
-
-  if (videoSec) {
-    if (activeEnqParsedVideo) {
-      const vTitle = String(w.videoTitle || '').trim();
-      if ($('enq-video-provider')) $('enq-video-provider').textContent = `Artwork Video · ${activeEnqParsedVideo.provider.toUpperCase()}`;
-      if ($('enq-video-title')) {
-        $('enq-video-title').textContent = vTitle;
-        $('enq-video-title').style.display = vTitle ? 'block' : 'none';
-      }
-      if ($('enq-video-link')) {
-        $('enq-video-link').href = activeEnqParsedVideo.watchUrl;
-        $('enq-video-link').textContent = `Open on ${activeEnqParsedVideo.provider} ↗`;
-      }
-      const toggleBtn = $('enq-video-toggle-btn');
-      if (toggleBtn) {
-        toggleBtn.onclick = () => {
-          const slot = $('enq-video-slot');
-          if (slot && slot.style.display !== 'none' && slot.querySelector('iframe')) {
-            closeEnquiryVideo();
-          } else {
-            openEnquiryVideo(activeEnqParsedVideo, vTitle || `${w.t || 'Artwork'} — Video`);
-          }
-        };
-      }
-      videoSec.style.display = 'block';
-    } else {
-      videoSec.style.display = 'none';
-    }
-  }
-
-  const addBtn = $('enq-addcart-btn');
-  if (addBtn) {
-    const canBuy = typeof window.isArtworkCartEligible === 'function'
-      ? window.isArtworkCartEligible(w, catalog)
-      : (w.st === 'Available' && w.showInShop !== false && w.published !== false);
-    addBtn.style.display = canBuy ? 'inline-block' : 'none';
-    addBtn.disabled = !canBuy;
-  }
-}
-
-function addCurrentToCart() {
-  if (!currentWork) return;
-  if (typeof window.addArtworkToCart === 'function') {
-    if (!window.addArtworkToCart(currentWork.id)) return;
-    toggleCart(true);
-  }
-}
-
-async function handleEnquirySubmit(e) {
-  e.preventDefault();
-  if (!currentWork) return;
-
-  const enqType = $('enq-type').value;
-  const name = $('enq-name').value;
-  const email = $('enq-email').value;
-  const phone = $('enq-phone').value;
-  const channel = $('enq-channel').value;
-  const city = $('enq-city').value;
-  const message = $('enq-message') ? $('enq-message').value : '';
-
-  const esc = window.escapeHtml || (s => String(s ?? ''));
-  const artistName = currentWork.artistName || 'The Space Artist';
-  const artistId = currentWork.artistId || '';
-  let refCode = 'ENQ-' + String(Date.now()).slice(-6);
-
-  if (window.THE_SPACE_ORDER_SERVICE) {
-    try {
-      const saved = await window.THE_SPACE_ORDER_SERVICE.createEnquiry({
-        artworkId: currentWork.id,
-        artistId,
-        artistName,
-        artworkTitle: currentWork.t,
-        type: enqType,
-        name, email, phone, channel, city, message
-      });
-      if (saved && saved.enquiryId) refCode = saved.enquiryId;
-    } catch (err) {
-      if (typeof toast === 'function') toast(err.message || 'Unable to save enquiry.');
-      return;
-    }
-  }
-
-  $('res-enq-ref').textContent = refCode;
-  $('res-enq-summary').innerHTML = `
-    <strong>${esc(currentWork.t)}</strong> (${esc(currentWork.id)}) · Artist: <strong>${esc(artistName)}</strong> (${esc(artistId)})<br>
-    Inquiry: ${esc(enqType)}<br>
-    Collector: ${esc(name)} (${esc(city)})<br>
-    Contact: ${esc(email)} · ${esc(phone)} via <strong>${esc(channel)}</strong>
-  `;
-
-  $('art-enquiry-form').style.display = 'none';
-  $('enquiry-success').style.display = 'block';
-  window.scrollTo({ top: $('enquiry-form-container').offsetTop - 80, behavior: 'smooth' });
-}
-</script>
 <?= $this->endSection() ?>

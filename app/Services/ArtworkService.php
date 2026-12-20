@@ -68,6 +68,28 @@ class ArtworkService extends AbstractEntityService
     }
 
     /**
+     * Published artworks belonging to published non-archived artists (for public enquiry page).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function getPublishedForEnquiry(): array
+    {
+        return $this->db->table('artworks aw')
+            ->select('aw.*, a.name_en AS artist_name_en, a.name_th AS artist_name_th, a.slug AS artist_slug, m.media_uid AS main_media_uid')
+            ->join('artists a', 'a.id = aw.artist_id')
+            ->join('media_assets m', 'm.id = aw.main_media_id', 'left')
+            ->where([
+                'aw.is_published' => 1,
+                'a.is_published'  => 1,
+                'a.is_archived'   => 0,
+            ])
+            ->orderBy('aw.display_order', 'ASC')
+            ->orderBy('aw.id', 'ASC')
+            ->get()
+            ->getResultArray();
+    }
+
+    /**
      * @return array<string, mixed>|null
      */
     public function getById(int $id): ?array

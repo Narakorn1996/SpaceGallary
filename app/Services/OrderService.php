@@ -496,6 +496,173 @@ class OrderService
         return $payCode;
     }
 
+    /**
+     * Public checkout submission: validates line items against live MariaDB `artworks`,
+     * computes USD totals strictly server-side, and creates Pending / Unpaid order records.
+     * Payment gateway execution remains fail-closed (never marks paid or confirmed).
+     *
+     * @param array<string, mixed> $input
+     * @return array<string, mixed>
+     */
+    public function createPublicCheckoutOrder(array $input): array
+    {
+        if (! $this->isRuntimeGrantReady()) {
+            throw new \RuntimeException('Online checkout submission is temporarily unavailable pending database grant activation. Please submit an enquiry instead.');
+        }
+
+        $buyerName  = trim((string) ($input['buyer_name'] ?? ''));
+        $buyerEmail = trim((string) ($input['buyer_email'] ?? ''));
+        $buyerPhone = trim((string) ($input['buyer_phone'] ?? ''));
+        $address    = trim((string) ($input['address'] ?? ''));
+        $city       = trim((string) ($input['city'] ?? ''));
+        $postcode   = trim((string) ($input['postcode'] ?? ''));
+        $delivery   = (string) ($input['delivery_mode'] ?? 'collect');
+        $payMethod  = trim((string) ($input['payment_method'] ?? ''));
+        $rawIds     = is_array($input['artwork_ids'] ?? null) ? $input['artwork_ids'] : [];
+
+        if ($buyerName === '' || $buyerEmail === '' || filter_var($buyerEmail, FILTER_VALIDATE_EMAIL) === false) {
+            throw new \InvalidArgumentException('Please provide a valid full name and email address.');
+        }
+        if ($buyerPhone === '') {
+            throw new \InvalidArgumentException('Please provide a contact phone number.');
+        }
+
+        $uniqueIds = [];
+        foreach ($rawIds as $rid) {
+            $id = (int) $rid;
+            if ($id > 0 && ! in_array($id, $uniqueIds, true)) {
+                $uniqueIds[] = $id;
+            }
+        }
+        if ($uniqueIds === []) {
+            throw new \InvalidArgumentException('Please select at least one available artwork to submit a purchase request.');
+        }
+
+        $result = [];
+        $this->runTx(function () use (
+            $uniqueIds, $buyerName, $buyerEmail, $buyerPhone,
+            $address, $city, $postcode, $delivery, $payMethod, &$result
+        ): void {
+            $rows = $this->db->table('artworks aw')
+                ->select('aw.id, aw.artwork_code, aw.title_en, aw.price_usd, aw.is_price_tbc, aw.status, aw.is_published, aw.show_in_shop, a.is_published AS artist_published, a.is_archived AS artist_archived')
+                ->join('artists a', 'a.id = aw.artist_id')
+                ->whereIn('aw.id', $uniqueIds)
+                ->get()
+                ->getResultArray();
+
+            if (count($rows) !== count($uniqueIds)) {
+                throw new \InvalidArgumentException('One or more selected artworks could not be found.');
+            }
+
+            $totalCents = 0;
+            $lineItems  = [];
+            foreach ($rows as $aw) {
+                if ((int) $aw['is_published'] !== 1 || (int) $aw['show_in_shop'] !== 1
+                    || (int) $aw['artist_published'] !== 1 || (int) $aw['artist_archived'] !== 0
+                    || strtolower((string) $aw['status']) !== 'available'
+                ) {
+                    throw new \InvalidArgumentException("Artwork \"{$aw['title_en']}\" is no longer available for purchase request.");
+                }
+                if ((int) $aw['is_price_tbc'] === 1 || $aw['price_usd'] === null || $aw['price_usd'] === '') {
+                    throw new \InvalidArgumentException("Artwork \"{$aw['title_en']}\" is priced on request (TBC). Please submit an enquiry instead.");
+                }
+                $unitCents = (int) round(((float) $aw['price_usd']) * 100);
+                if ($unitCents < 0) {
+                    throw new \InvalidArgumentException("Artwork \"{$aw['title_en']}\" has an invalid price.");
+                }
+                $totalCents += $unitCents;
+                $lineItems[] = [
+                    'artwork_id'             => (int) $aw['id'],
+                    'artwork_code_snapshot'  => (string) $aw['artwork_code'],
+                    'artwork_title_snapshot' => (string) $aw['title_en'],
+                    'unit_price_cents'       => $unitCents,
+                    'line_total_cents'       => $unitCents,
+                ];
+            }
+
+            $sys     = $this->db->table('users')->select('id')->where('actor_code', 'sys-core')->get()->getRowArray();
+            $actorId = $sys ? (int) $sys['id'] : 1;
+            $now     = AuditService::utcNow();
+            $code    = 'ORD-' . strtoupper(bin2hex(random_bytes(4)));
+
+            $noteParts = [];
+            $noteParts[] = 'Delivery: ' . ($delivery === 'quote' ? 'Insured shipping (quote on confirmation)' : 'Collect at Sansai Art Space');
+            if ($payMethod !== '') {
+                $noteParts[] = 'Preferred Payment Method: ' . $payMethod;
+            }
+            $addrLine = implode(', ', array_filter([$address, $city, $postcode]));
+            if ($addrLine !== '') {
+                $noteParts[] = 'Address: ' . $addrLine;
+            }
+            $noteParts[] = 'Public checkout request (gateway integration fail-closed; no payment processed).';
+
+            $this->db->table('orders')->insert([
+                'order_code'         => $code,
+                'source_type'        => 'direct',
+                'buyer_name'         => substr($buyerName, 0, 190),
+                'buyer_email'        => substr($buyerEmail, 0, 190),
+                'buyer_phone'        => substr($buyerPhone, 0, 64),
+                'currency'           => 'USD',
+                'total_cents'        => $totalCents,
+                'paid_cents'         => 0,
+                'refunded_cents'     => 0,
+                'order_status'       => 'Pending',
+                'payment_status'     => 'Unpaid',
+                'fulfillment_status' => 'Not Started',
+                'sale_confirmed'     => 0,
+                'notes'              => implode("\n", $noteParts),
+                'revision'           => 1,
+                'created_by'         => $actorId,
+                'created_at'         => $now,
+            ]);
+            $orderId = (int) $this->db->insertID();
+
+            foreach ($lineItems as $li) {
+                $this->db->table('order_items')->insert([
+                    'order_id'               => $orderId,
+                    'artwork_id'             => $li['artwork_id'],
+                    'artwork_code_snapshot'  => $li['artwork_code_snapshot'],
+                    'artwork_title_snapshot' => $li['artwork_title_snapshot'],
+                    'quantity'               => 1,
+                    'unit_price_cents'       => $li['unit_price_cents'],
+                    'line_total_cents'       => $li['line_total_cents'],
+                    'created_by'             => $actorId,
+                    'created_at'             => $now,
+                ]);
+            }
+
+            $this->logStatusHistory($orderId, 'order_status', null, 'Pending', 'Public purchase request submitted', $actorId, $now);
+            $this->audit->record($this->db, [
+                'actor_id'    => null,
+                'actor_type'  => 'anonymous_public',
+                'module'      => 'orders',
+                'entity_type' => 'orders',
+                'entity_id'   => $code,
+                'action'      => 'public_checkout_submit',
+                'new_values'  => [
+                    'currency'       => 'USD',
+                    'total_cents'    => $totalCents,
+                    'payment_method' => $payMethod,
+                    'item_count'     => count($lineItems),
+                    'order_status'   => 'Pending',
+                    'payment_status' => 'Unpaid',
+                ],
+            ]);
+
+            $result = [
+                'order_code'     => $code,
+                'currency'       => 'USD',
+                'total_cents'    => $totalCents,
+                'order_status'   => 'Pending',
+                'payment_status' => 'Unpaid',
+                'payment_method' => $payMethod,
+                'items'          => $lineItems,
+            ];
+        });
+
+        return $result;
+    }
+
     private function logStatusHistory(int $orderId, string $field, ?string $old, string $new, string $note, int $actorId, string $now): void
     {
         $this->db->table('order_status_history')->insert([

@@ -23,6 +23,7 @@ $routes->group('', ['namespace' => 'App\Controllers\Frontend'], static function 
     $routes->get('book-visit', 'Spaces::bookVisit');
     $routes->get('shop', 'Shop::index');
     $routes->get('checkout', 'Shop::checkout');
+    $routes->post('checkout/submit', 'Shop::submitCheckout');
     $routes->get('wine', 'Wine::index');
     $routes->get('wine-detail', 'Wine::detail');
     $routes->get('contact', 'Contact::index');

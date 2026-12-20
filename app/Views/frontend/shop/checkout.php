@@ -1,535 +1,250 @@
 <?= $this->extend('frontend/layouts/main') ?>
+<?php
+  $artworks    = is_array($dbArtworks ?? null) ? $dbArtworks : [];
+  $preselectId = trim((string) ($preselectId ?? ''));
+  $oldIds      = old('artwork_ids');
+  $selectedIds = is_array($oldIds) ? array_map('intval', $oldIds) : [];
+
+  if ($selectedIds === [] && $preselectId !== '') {
+      foreach ($artworks as $aw) {
+          if ((string) $aw['id'] === $preselectId || strcasecmp((string) ($aw['artwork_code'] ?? ''), $preselectId) === 0) {
+              $selectedIds[] = (int) $aw['id'];
+              break;
+          }
+      }
+  }
+
+  $payCfg         = is_array($siteSettings['payment'] ?? null) ? $siteSettings['payment'] : [];
+  $payMethods     = is_array($payCfg['methods'] ?? null) ? $payCfg['methods'] : [];
+  $enabledMethods = array_filter($payMethods, static fn ($v) => ! empty($v));
+  $orderSuccess   = session()->getFlashdata('checkout_order');
+  $paymentRadioName = 'payment_method';
+?>
 <?= $this->section('head') ?>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Checkout & Order Placement — The Space</title>
+<title>Checkout &amp; Order Placement — The Collected Space</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans+Thai:wght@300;400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?= base_url('assets/css/style.css') ?>">
 <?= $this->endSection() ?>
 
 <?= $this->section('content') ?>
-<section class="page on" id="checkout">
+<section class="page on" id="checkout" data-db-authoritative="1">
   <div class="wrap">
     <div style="margin-bottom: 24px;">
       <a href="<?= site_url('shop') ?>" class="btn ghost" style="padding: 8px 18px; font-size: 11px;">← Continue Shopping</a>
     </div>
 
-    <!-- Empty Cart Notice -->
-    <div id="checkout-empty" style="display: none; background: var(--white); padding: 50px; text-align: center; border: 1px solid #d9d0bf;">
-      <h2 style="font-size: 32px; margin-bottom: 12px;">Your cart is currently empty.</h2>
-      <p style="font-size: 16px; color: #5a524c; margin-bottom: 24px;">Please browse our available works and add pieces to your cart to proceed with checkout.</p>
-      <a href="<?= site_url('shop') ?>" class="btn">View Available Works</a>
-    </div>
-
-    <!-- Main Checkout Grid -->
-    <div class="g2" id="checkout-grid" style="align-items: flex-start; gap: 50px;">
-      
-      <!-- Left: Order Review -->
-      <div style="background: var(--white); padding: 36px; border: 1px solid #d9d0bf;">
-        <div class="eyebrow">Order Summary</div>
-        <h2 style="font-size: 34px; margin-bottom: 20px;">Review your selection</h2>
-        
-        <!-- Cart Items List -->
-        <div id="checkout-items" style="margin-bottom: 24px;">
-          <!-- Items dynamically populated -->
+    <?php if (is_array($orderSuccess)): ?>
+      <div style="background: var(--white); padding: 40px; border: 1px solid #d9d0bf; max-width: 720px; margin: 0 auto;" role="status">
+        <span class="pill" style="border-color: var(--leaf); color: var(--leaf); margin-bottom: 16px;">Purchase Request Recorded</span>
+        <h2 style="font-size: 32px; margin-bottom: 10px;">Thank you for your purchase request.</h2>
+        <p style="font-size: 15px; color: #5a524c; margin-bottom: 14px;"><?= esc((string) session()->getFlashdata('checkout_success')) ?></p>
+        <p style="font-size: 12px; color: #8E2B26; background: #FFF8E1; border: 1px solid #FFE082; padding: 8px 12px; border-radius: 4px; margin-bottom: 20px;">
+          Pending Purchase Request — Not an invoice, receipt, or proof of payment. No online payment has been charged.
+        </p>
+        <div style="background: var(--paper); padding: 20px; border: 1px solid #d9d0bf; margin-bottom: 24px;">
+          <div style="font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--stone); margin-bottom: 4px;">Order Reference</div>
+          <div style="font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 600; color: var(--teak);"><?= esc((string) ($orderSuccess['order_code'] ?? '')) ?></div>
+          <div style="margin-top: 12px; font-size: 14px; line-height: 1.8;">
+            <strong>Status:</strong> <?= esc((string) ($orderSuccess['order_status'] ?? 'Pending')) ?> ·
+            <strong>Payment Status:</strong> <?= esc((string) ($orderSuccess['payment_status'] ?? 'Unpaid')) ?><br>
+            <strong>Preferred Method:</strong> <?= esc((string) ($orderSuccess['payment_method'] ?? '')) ?><br>
+            <strong>Total (USD):</strong> $<?= number_format(((int) ($orderSuccess['total_cents'] ?? 0)) / 100, 2) ?> USD
+          </div>
+          <?php if (($orderSuccess['payment_method'] ?? '') === 'bankTransfer'): ?>
+            <div style="margin-top:10px;font-size:12.5px;color:var(--teak);">
+              Bank transfer instructions will be confirmed by the gallery prior to transferring funds.
+            </div>
+          <?php endif; ?>
         </div>
-
-        <!-- Delivery Option -->
-        <div style="border-top: 1px solid #ddd5c6; padding-top: 20px; margin-bottom: 20px;">
-          <label for="checkout-delivery" style="display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 8px; font-weight: 500;">Delivery &amp; Handover</label>
-          <select class="f" id="checkout-delivery" onchange="calculateTotals()">
-            <option value="0" selected>Collect at Sansai Art Space (Chiang Mai) — $0.00</option>
-            <option value="quote">Insured Fine Art Delivery — Quote on confirmation</option>
-            <option value="quote">International Crating &amp; Shipping — Quote on confirmation</option>
-          </select>
-        </div>
-
-        <!-- Price Breakdown -->
-        <div style="background: var(--paper); padding: 20px; border: 1px solid #ddd5c6; margin-bottom: 24px;">
-          <div class="pay-currency-note" style="margin-bottom: 10px;">All prices in USD</div>
-          <table style="width: 100%; font-size: 14px; border-collapse: collapse;">
-            <tr>
-              <td style="padding: 6px 0; color: var(--stone);">Artworks Subtotal</td>
-              <td style="padding: 6px 0; text-align: right; font-weight: 500;" id="co-subtotal">$0.00</td>
-            </tr>
-            <tr>
-              <td style="padding: 6px 0; color: var(--stone);">Transit &amp; Insurance</td>
-              <td style="padding: 6px 0; text-align: right; font-weight: 500;" id="co-shipping">$0.00</td>
-            </tr>
-            <tr>
-              <td style="padding: 6px 0; color: var(--stone);">Discount</td>
-              <td style="padding: 6px 0; text-align: right; font-weight: 500;" id="co-discount">$0.00</td>
-            </tr>
-            <tr>
-              <td style="padding: 6px 0; color: var(--stone);">Estimated Tax</td>
-              <td style="padding: 6px 0; text-align: right; font-weight: 500;" id="co-tax">$0.00</td>
-            </tr>
-            <tr>
-              <td style="padding: 6px 0; color: var(--stone);">Certificate of Authenticity (COA)</td>
-              <td style="padding: 6px 0; text-align: right; color: var(--leaf);">Complimentary</td>
-            </tr>
-            <tr style="border-top: 1px solid #ddd5c6;">
-              <td style="padding: 14px 0 0; font-size: 16px; font-weight: 600;">Total (USD)</td>
-              <td style="padding: 14px 0 0; text-align: right; font-size: 20px; font-weight: 600; color: var(--teak);" id="co-total">$0.00</td>
-            </tr>
-          </table>
-        </div>
-
-        <div style="font-size: 12px; color: var(--stone); line-height: 1.6;">
-          <strong>Fine Art Handling Guarantee:</strong> All pieces are packed in custom museum-grade wooden crating with foam lining. Full transit insurance is provided.
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <a href="<?= site_url('shop') ?>" class="btn ghost">Return to Gallery Shop</a>
+          <button type="button" class="btn" onclick="window.print()">Print Purchase Request</button>
         </div>
       </div>
-
-      <!-- Right: Collector Info & Payment Form -->
-      <div style="background: var(--paper); padding: 36px; border: 1px solid #d9d0bf;" id="checkout-form-container">
-        <div class="eyebrow">Collector Details & Payment</div>
-        <h2 style="font-size: 32px; margin-bottom: 8px;">Complete acquisition</h2>
-        <p class="note" style="margin-bottom: 24px;">Please provide the collector and delivery information.</p>
-
-        <form id="order-form" onsubmit="handleOrderSubmit(event)">
-          
-          <h3 style="font-size: 16px; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 12px; color: var(--teak);">1. Collector Information</h3>
-          
-          <div style="margin-bottom: 14px;">
-            <label style="display: block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 4px; font-weight: 500;">Full Name (for Certificate of Authenticity)</label>
-            <input type="text" class="f" id="order-name" placeholder="First and last name" required>
-          </div>
-
-          <div class="form-grid-2" style="margin-bottom: 14px;">
-            <div>
-              <label style="display: block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 4px; font-weight: 500;">Email Address</label>
-              <input type="email" class="f" id="order-email" placeholder="name@example.com" required>
-            </div>
-            <div>
-              <label style="display: block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 4px; font-weight: 500;">Phone Number</label>
-              <input type="tel" class="f" id="order-phone" placeholder="08x-xxx-xxxx" required>
-            </div>
-          </div>
-
-          <div id="shipping-address-block" style="margin-bottom: 24px;">
-            <label style="display: block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 4px; font-weight: 500;">Delivery / Invoicing Address</label>
-            <input type="text" class="f" id="order-address" placeholder="Street address, building, unit" required>
-            <div class="form-grid-2" style="margin-bottom: 0;">
-              <input type="text" class="f" id="order-city" placeholder="City / Province" required>
-              <input type="text" class="f" id="order-postcode" placeholder="Postal Code" required>
-            </div>
-          </div>
-
-          <h3 style="font-size: 16px; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 4px; color: var(--teak);">2. Payment Method</h3>
-          <p class="pay-currency-note" style="margin-bottom: 10px;">All prices in USD · Hosted gateway integration pending</p>
-
-          <?= $this->include('frontend/layouts/payment_methods') ?>
-
-          <div id="checkout-integration-notice" class="pay-notice" role="status" aria-live="polite" style="display: none; margin-bottom: 16px;">
-            Payment integration is not yet enabled.
-          </div>
-
-          <div id="checkout-pending-notice" class="pay-notice" role="status" aria-live="polite" style="display: none; margin-bottom: 16px;">
-            One or more artworks in your cart are priced on request (pending USD confirmation). Online payment is unavailable for unpriced works.
-            <div style="margin-top: 8px;"><a href="<?= site_url('enquiry') ?>" style="color: var(--teak); text-decoration: underline; font-weight: 500;">Enquire about this work →</a></div>
-          </div>
-
-          <div style="margin-bottom: 24px; font-size: 13px; color: var(--stone);">
-            <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer;">
-              <input type="checkbox" checked required style="margin-top: 3px;">
-              <span>I agree to the Terms of Sale, Authenticity Protocol, and Privacy Policy (PDPA).</span>
-            </label>
-          </div>
-
-          <button type="submit" class="btn" id="place-order-btn" style="width: 100%; padding: 15px; font-size: 14px;">SUBMIT PURCHASE REQUEST</button>
-        </form>
-
-        <!-- Order Success State -->
-        <div id="order-success" style="display: none; padding-top: 10px;">
-          <span class="pill" style="border-color: var(--leaf); color: var(--leaf); margin-bottom: 16px;">Purchase Request Recorded</span>
-          <h3 style="font-size: 28px; margin-bottom: 12px;">Purchase Request Recorded</h3>
-          <p id="order-success-message" style="font-size: 15px; color: #5a524c; margin-bottom: 12px;">Your purchase request has been recorded in this prototype. No payment has been processed.</p>
-          <p id="order-prototype-disclaimer" style="font-size: 12px; color: #8E2B26; background: #FFF8E1; border: 1px solid #FFE082; padding: 8px 12px; border-radius: 4px; margin-bottom: 18px;">Prototype Purchase Request — Not an invoice, receipt or proof of payment.</p>
-          <div style="background: var(--white); padding: 24px; border: 1px solid #d9d0bf; margin-bottom: 24px;">
-            <div style="font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--stone); margin-bottom: 4px;">Purchase Request Reference</div>
-            <div id="res-ord-ref" style="font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 600; color: var(--teak);">ORD-2026-9042</div>
-            <div id="res-ord-summary" style="margin-top: 14px; font-size: 14px; line-height: 1.8;"></div>
-          </div>
-          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-            <a href="<?= site_url('shop') ?>" class="btn ghost">Return to Gallery Shop</a>
-            <button type="button" class="btn" id="print-purchase-request-btn" onclick="window.print()">Print Purchase Request</button>
-          </div>
+    <?php else: ?>
+      <?php if (session()->getFlashdata('checkout_error')): ?>
+        <div style="background:#FDF2F2;border:1px solid #F5C2C2;color:#8E2B26;padding:12px 16px;border-radius:4px;margin-bottom:24px;" role="alert">
+          <?= esc((string) session()->getFlashdata('checkout_error')) ?>
         </div>
+      <?php endif; ?>
 
-      </div>
+      <form id="order-form" method="post" action="<?= site_url('checkout/submit') ?>">
+        <?= csrf_field() ?>
 
-    </div>
+        <div class="g2" id="checkout-grid" style="align-items: flex-start; gap: 50px;">
+
+          <!-- Left: Artwork Selection & Order Summary -->
+          <div style="background: var(--white); padding: 36px; border: 1px solid #d9d0bf;">
+            <div class="eyebrow">Order Summary</div>
+            <h2 style="font-size: 34px; margin-bottom: 10px;">Select works &amp; review</h2>
+            <p class="note" style="margin-bottom: 20px;">Available published artworks with confirmed USD pricing are loaded directly from the gallery catalogue. Prices are verified server-side on submission.</p>
+
+            <div id="checkout-items" style="margin-bottom: 24px;">
+              <?php if ($artworks === []): ?>
+                <div style="padding:20px;background:var(--paper);border:1px solid #ddd5c6;font-size:14px;color:var(--stone);">
+                  No artworks are currently published for checkout. Please <a href="<?= site_url('enquiry') ?>" style="color:var(--teak);text-decoration:underline;">submit an enquiry</a>.
+                </div>
+              <?php else: ?>
+                <?php foreach ($artworks as $aw):
+                  $awId      = (int) $aw['id'];
+                  $isTbc     = (int) ($aw['is_price_tbc'] ?? 0) === 1 || $aw['price_usd'] === null || $aw['price_usd'] === '';
+                  $stRaw     = strtolower((string) ($aw['status'] ?? 'available'));
+                  $isAvail   = $stRaw === 'available';
+                  $eligible  = $isAvail && ! $isTbc;
+                  $priceVal  = $eligible ? (float) $aw['price_usd'] : 0;
+                  $priceText = $isTbc ? 'Price on request' : ('$' . number_format((float) $aw['price_usd'], 2) . ' USD');
+                  $imgSrc    = ! empty($aw['main_media_uid']) ? site_url('media/' . rawurlencode((string) $aw['main_media_uid'])) : '';
+                  $checked   = $eligible && in_array($awId, $selectedIds, true);
+                ?>
+                  <label style="display: grid; grid-template-columns: 22px 72px 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid #ddd5c6; opacity: <?= $eligible ? '1' : '0.6' ?>; cursor: <?= $eligible ? 'pointer' : 'not-allowed' ?>;">
+                    <input type="checkbox" class="co-item-cb" name="artwork_ids[]" value="<?= $awId ?>" data-price="<?= esc(number_format($priceVal, 2, '.', ''), 'attr') ?>" <?= $checked ? 'checked' : '' ?> <?= $eligible ? '' : 'disabled' ?> style="width:auto;">
+                    <?php if ($imgSrc !== ''): ?>
+                      <img src="<?= esc($imgSrc, 'attr') ?>" alt="<?= esc((string) $aw['title_en'], 'attr') ?>" style="width: 72px; height: 72px; object-fit: contain; background: #fff; border: 1px solid #cfc5b3; padding: 4px;">
+                    <?php else: ?>
+                      <div style="width:72px;height:72px;background:var(--paper);border:1px solid #cfc5b3;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--stone);">No image</div>
+                    <?php endif; ?>
+                    <div>
+                      <div style="font-size: 16px; font-weight: 500; margin-bottom: 2px;"><?= esc((string) $aw['title_en']) ?></div>
+                      <?php if (! empty($aw['dimensions'])): ?>
+                        <div style="font-size: 12px; color: var(--stone);"><?= esc((string) $aw['dimensions']) ?></div>
+                      <?php endif; ?>
+                      <div style="font-size: 11px; color: var(--teak); margin-top: 2px;">Artist: <?= esc((string) ($aw['artist_name_en'] ?? 'The Space Artist')) ?></div>
+                      <?php if (! $isAvail): ?>
+                        <div style="font-size:11px;color:#8E2B26;margin-top:2px;"><?= esc(ucfirst($stRaw)) ?> — unavailable for checkout</div>
+                      <?php elseif ($isTbc): ?>
+                        <div style="font-size:11px;color:#9C4A24;margin-top:2px;">Price TBC — <a href="<?= site_url('enquiry?id=' . $awId) ?>" style="color:var(--teak);text-decoration:underline;">Enquire →</a></div>
+                      <?php endif; ?>
+                    </div>
+                    <div style="text-align: right; font-weight: 500; font-size: 14px;"><?= esc($priceText) ?></div>
+                  </label>
+                <?php endforeach; ?>
+              <?php endif; ?>
+            </div>
+
+            <!-- Delivery Option -->
+            <div style="border-top: 1px solid #ddd5c6; padding-top: 20px; margin-bottom: 20px;">
+              <label for="checkout-delivery" style="display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 8px; font-weight: 500;">Delivery &amp; Handover</label>
+              <select class="f" id="checkout-delivery" name="delivery_mode">
+                <option value="collect" <?= old('delivery_mode', 'collect') === 'collect' ? 'selected' : '' ?>>Collect at Sansai Art Space (Chiang Mai) — $0.00</option>
+                <option value="quote" <?= old('delivery_mode') === 'quote' ? 'selected' : '' ?>>Insured Fine Art Delivery / International Crating — Quote on confirmation</option>
+              </select>
+            </div>
+
+            <!-- Price Breakdown -->
+            <div style="background: var(--paper); padding: 20px; border: 1px solid #ddd5c6; margin-bottom: 24px;">
+              <div class="pay-currency-note" style="margin-bottom: 10px;">All prices in USD</div>
+              <table style="width: 100%; font-size: 14px; border-collapse: collapse;">
+                <tr>
+                  <td style="padding: 6px 0; color: var(--stone);">Artworks Subtotal</td>
+                  <td style="padding: 6px 0; text-align: right; font-weight: 500;" id="co-subtotal">$0.00</td>
+                </tr>
+                <tr>
+                  <td style="padding: 6px 0; color: var(--stone);">Transit &amp; Insurance</td>
+                  <td style="padding: 6px 0; text-align: right; font-weight: 500;" id="co-shipping">$0.00 (Complimentary)</td>
+                </tr>
+                <tr>
+                  <td style="padding: 6px 0; color: var(--stone);">Certificate of Authenticity (COA)</td>
+                  <td style="padding: 6px 0; text-align: right; color: var(--leaf);">Complimentary</td>
+                </tr>
+                <tr style="border-top: 1px solid #ddd5c6;">
+                  <td style="padding: 14px 0 0; font-size: 16px; font-weight: 600;">Total (USD)</td>
+                  <td style="padding: 14px 0 0; text-align: right; font-size: 20px; font-weight: 600; color: var(--teak);" id="co-total">$0.00</td>
+                </tr>
+              </table>
+            </div>
+
+            <div style="font-size: 12px; color: var(--stone); line-height: 1.6;">
+              <strong>Fine Art Handling Guarantee:</strong> All pieces are packed in custom museum-grade wooden crating with foam lining. Full transit insurance is provided upon quote confirmation.
+            </div>
+          </div>
+
+          <!-- Right: Collector Info & Payment Form -->
+          <div style="background: var(--paper); padding: 36px; border: 1px solid #d9d0bf;" id="checkout-form-container">
+            <div class="eyebrow">Collector Details &amp; Payment</div>
+            <h2 style="font-size: 32px; margin-bottom: 8px;">Complete purchase request</h2>
+            <p class="note" style="margin-bottom: 24px;">Submitting creates a <strong>Pending / Unpaid</strong> purchase request. Live payment gateway integration is currently disabled (fail-closed).</p>
+
+            <h3 style="font-size: 16px; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 12px; color: var(--teak);">1. Collector Information</h3>
+
+            <div style="margin-bottom: 14px;">
+              <label for="order-name" style="display: block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 4px; font-weight: 500;">Full Name (for Certificate of Authenticity) *</label>
+              <input type="text" class="f" id="order-name" name="buyer_name" placeholder="First and last name" required value="<?= esc((string) old('buyer_name')) ?>">
+            </div>
+
+            <div class="form-grid-2" style="margin-bottom: 14px;">
+              <div>
+                <label for="order-email" style="display: block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 4px; font-weight: 500;">Email Address *</label>
+                <input type="email" class="f" id="order-email" name="buyer_email" placeholder="name@example.com" required value="<?= esc((string) old('buyer_email')) ?>">
+              </div>
+              <div>
+                <label for="order-phone" style="display: block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 4px; font-weight: 500;">Phone Number *</label>
+                <input type="tel" class="f" id="order-phone" name="buyer_phone" placeholder="08x-xxx-xxxx" required value="<?= esc((string) old('buyer_phone')) ?>">
+              </div>
+            </div>
+
+            <div id="shipping-address-block" style="margin-bottom: 24px;">
+              <label for="order-address" style="display: block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 4px; font-weight: 500;">Delivery / Invoicing Address</label>
+              <input type="text" class="f" id="order-address" name="address" placeholder="Street address, building, unit" value="<?= esc((string) old('address')) ?>">
+              <div class="form-grid-2" style="margin-bottom: 0;">
+                <input type="text" class="f" id="order-city" name="city" placeholder="City / Province" value="<?= esc((string) old('city')) ?>">
+                <input type="text" class="f" id="order-postcode" name="postcode" placeholder="Postal Code" value="<?= esc((string) old('postcode')) ?>">
+              </div>
+            </div>
+
+            <h3 style="font-size: 16px; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 4px; color: var(--teak);">2. Preferred Payment Method</h3>
+            <p class="pay-currency-note" style="margin-bottom: 10px;">All prices in USD · Hosted gateway integration pending</p>
+
+            <?= $this->include('frontend/layouts/payment_methods') ?>
+
+            <div style="margin-bottom: 24px; font-size: 13px; color: var(--stone);">
+              <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer;">
+                <input type="checkbox" name="consent" value="1" required style="margin-top: 3px;">
+                <span>I agree to the <a href="<?= site_url('terms-of-sale') ?>" style="color:var(--teak);text-decoration:underline;">Terms of Sale</a> and <a href="<?= site_url('privacy-pdpa') ?>" style="color:var(--teak);text-decoration:underline;">Privacy Policy (PDPA)</a>.</span>
+              </label>
+            </div>
+
+            <button type="submit" class="btn" id="place-order-btn" style="width: 100%; padding: 15px; font-size: 14px;" <?= $enabledMethods === [] ? 'disabled' : '' ?>>
+              <?= $enabledMethods === [] ? 'Payment Unavailable — Contact Gallery' : 'SUBMIT PURCHASE REQUEST' ?>
+            </button>
+          </div>
+
+        </div>
+      </form>
+    <?php endif; ?>
   </div>
 </section>
 
 <?= $this->include('frontend/layouts/cart') ?>
 <?= $this->include('frontend/layouts/footer') ?>
 
-<!-- toast -->
 <div class="toast" id="toast"></div>
-
-<script src="<?= base_url('assets/js/data.js') ?>"></script>
 <script src="<?= base_url('assets/js/main.js') ?>"></script>
 <script>
-let currentSubtotal = 0;
-let currentShipping = 0;
-let grandTotal = 0;
-
-function refreshCheckoutPaymentMethods() {
-  const pmContainer = $('checkout-payment-methods');
-  if (window.THE_SPACE_SETTINGS_SERVICE) {
-    window.THE_SPACE_SETTINGS_SERVICE.syncRuntimePaymentConfig();
+(function () {
+  function fmtUsd(v) {
+    return '$' + Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
-  if (pmContainer && typeof renderPaymentMethodCards === 'function') {
-    const selectedId = renderPaymentMethodCards(pmContainer, 'order-pm', updatePaymentActionButton);
-    updatePaymentActionButton(selectedId);
-  } else {
-    updatePaymentActionButton(typeof getSelectedPaymentMethod === 'function' ? getSelectedPaymentMethod() : null);
-  }
-  calculateTotals();
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const pmParam = params.get('pm') || params.get('payment');
-    if (pmParam && window.THE_SPACE_PAYMENT_CONFIG) {
-      const match = (window.THE_SPACE_PAYMENT_CONFIG.methods || []).find(m => m.enabled && m.id === pmParam);
-      if (match && typeof setSelectedPaymentMethod === 'function') {
-        setSelectedPaymentMethod(match.id);
-      }
-    }
-  } catch (e) {}
-  renderCheckoutItems();
-  refreshCheckoutPaymentMethods();
-});
-
-window.addEventListener('thespace:settings-updated', () => {
-  refreshCheckoutPaymentMethods();
-});
-
-function updatePaymentActionButton(methodId) {
-  const btn = $('place-order-btn');
-  const notice = $('checkout-integration-notice');
-  const cfg = window.THE_SPACE_PAYMENT_CONFIG || {};
-  const method = (cfg.methods || []).find(m => m.enabled && m.id === methodId);
-  if (btn) {
-    if (!cfg.integrationEnabled) {
-      btn.textContent = method ? 'SUBMIT PURCHASE REQUEST' : 'Payment Unavailable — Contact Gallery';
-    } else {
-      btn.textContent = method ? method.buttonLabel : 'Payment Unavailable — Contact Gallery';
-    }
-  }
-  if (notice) {
-    if (!cfg.integrationEnabled) {
-      notice.style.display = 'block';
-      if (method) {
-        notice.textContent = `Selected preferred payment method: ${method.label}. Prototype mode: submitting records a Purchase Request only — no online payment is processed.`;
-      } else {
-        notice.textContent = 'Payment integration is not yet enabled. Please contact the gallery to arrange acquisition.';
-      }
-    } else {
-      notice.style.display = 'none';
-    }
-  }
-}
-
-function renderCheckoutItems() {
-  const container = $('checkout-items');
-  const emptyBox = $('checkout-empty');
-  const grid = $('checkout-grid');
-
-  if (!cart || cart.length === 0) {
-    if (grid) grid.style.display = 'none';
-    if (emptyBox) emptyBox.style.display = 'block';
-    return;
-  }
-
-  if (grid) grid.style.display = 'grid';
-  if (emptyBox) emptyBox.style.display = 'none';
-
-  const catalog = window.THE_SPACE_CATALOG_SERVICE ? window.THE_SPACE_CATALOG_SERVICE.getCatalog() : null;
-  container.innerHTML = cart.map((item, idx) => {
-    const artistLabel = (typeof window.resolveCartArtistName === 'function' ? window.resolveCartArtistName(item) : '') || item.artistName || 'Narongchai Pratummat';
-    const media = typeof window.resolveCartItemMediaInfo === 'function'
-      ? window.resolveCartItemMediaInfo(item)
-      : { img: item.img, mainMediaId: null };
-    const latestPrice = getEffectiveCartItemPrice(item, catalog);
-    const esc = window.escapeHtml || (s => String(s ?? ''));
-    return `
-    <div style="display: grid; grid-template-columns: 80px 1fr auto; gap: 16px; align-items: center; padding: 14px 0; border-bottom: 1px solid #ddd5c6;">
-      <img src="${media.img}" ${media.mainMediaId ? `data-art-media="${esc(media.mainMediaId)}"` : ''} alt="${esc(item.t)}" style="width: 80px; height: 80px; object-fit: contain; background: #fff; border: 1px solid #cfc5b3; padding: 4px;">
-      <div>
-        <h4 style="font-size: 16px; margin: 0 0 4px; font-weight: 500;">${esc(item.t)}</h4>
-        <div style="font-size: 12px; color: var(--stone);">${esc(item.s)}</div>
-        <div style="font-size: 11px; color: var(--teak); margin-top: 2px;">Artist: ${esc(artistLabel)}</div>
-      </div>
-      <div style="text-align: right;">
-        <div style="font-weight: 500; font-size: 15px;">${fmtCartItem({ ...item, p: latestPrice })}</div>
-        <a style="font-size: 11px; color: #8E2B26; cursor: pointer; text-decoration: underline;" onclick="removeCheckoutItem(${idx})">Remove</a>
-      </div>
-    </div>
-  `;
-  }).join('');
-
-  if (typeof window.hydrateCatalogMediaImages === 'function') {
-    window.hydrateCatalogMediaImages(container);
-  }
-  calculateTotals();
-}
-
-function removeCheckoutItem(idx) {
-  removeFromCart(idx);
-  renderCheckoutItems();
-}
-
-function getLatestCatalogArtwork(item, catalog) {
-  if (!item || !item.id || !catalog || !Array.isArray(catalog.artworks)) return null;
-  return catalog.artworks.find(w => w.id === item.id) || null;
-}
-
-function getEffectiveCartItemPrice(item, catalog) {
-  const art = getLatestCatalogArtwork(item, catalog);
-  return art ? art.p : item.p;
-}
-
-function getCartAvailabilityState() {
-  const catalog = window.THE_SPACE_CATALOG_SERVICE ? window.THE_SPACE_CATALOG_SERVICE.getCatalog() : null;
-  const hasWineInCart = cart.some(i => typeof isWineCartItem === 'function' && isWineCartItem(i));
-  const hasUnavailableItem = (catalog && typeof window.isArtworkCartEligible === 'function')
-    ? cart.some(i => {
-        if (!i.id) return false;
-        const art = getLatestCatalogArtwork(i, catalog);
-        return !window.isArtworkCartEligible(art, catalog);
-      })
-    : false;
-  const hasPriceChanged = catalog
-    ? cart.some(i => {
-        const art = getLatestCatalogArtwork(i, catalog);
-        return Boolean(art && String(art.p) !== String(i.p));
-      })
-    : false;
-  const effectiveItems = cart.map(i => ({ ...i, p: getEffectiveCartItemPrice(i, catalog) }));
-  const hasUnconfirmed = hasUnconfirmedCartPrices(effectiveItems);
-  const hasTBC = effectiveItems.some(i => i.p === 'TBC' || i.p === null || i.p === undefined || i.p === '');
-  const hasEnabledPaymentMethods = (window.THE_SPACE_PAYMENT_CONFIG?.methods || []).some(m => m.enabled);
-  const isShippingQuote = $('checkout-delivery') && $('checkout-delivery').value === 'quote';
-  const hasIncompletePrice = hasWineInCart || hasUnavailableItem || hasUnconfirmed || hasTBC;
-
-  let blockReason = 'integration_disabled';
-  if (hasUnavailableItem) blockReason = 'artwork_ineligible';
-  else if (hasUnconfirmed || hasTBC) blockReason = 'pending_pricing';
-  else if (hasPriceChanged) blockReason = 'price_changed';
-  else if (isShippingQuote) blockReason = 'shipping_quote';
-  else if (!hasEnabledPaymentMethods) blockReason = 'no_payment_methods';
-
-  return {
-    catalog,
-    effectiveItems,
-    hasWineInCart,
-    hasUnavailableItem,
-    hasPriceChanged,
-    hasUnconfirmed,
-    hasTBC,
-    hasEnabledPaymentMethods,
-    isShippingQuote,
-    hasIncompletePrice,
-    blockReason
-  };
-}
-window.getCartAvailabilityState = getCartAvailabilityState;
-window.handleOrderSubmit = handleOrderSubmit;
-
-function calculateTotals() {
-  const {
-    effectiveItems,
-    hasUnavailableItem,
-    hasPriceChanged,
-    hasUnconfirmed,
-    hasTBC,
-    hasEnabledPaymentMethods,
-    isShippingQuote,
-    hasIncompletePrice
-  } = getCartAvailabilityState();
-
-  currentSubtotal = !hasIncompletePrice
-    ? effectiveItems.reduce((acc, item) => acc + Number(item.p), 0)
-    : 0;
-
-  const deliveryVal = $('checkout-delivery').value;
-  if (isShippingQuote) {
-    currentShipping = 0;
-    $('co-shipping').textContent = 'Quote on confirmation';
-  } else {
-    currentShipping = parseFloat(deliveryVal) || 0;
-    $('co-shipping').textContent = currentShipping === 0 ? formatUSD(0) + ' (Complimentary)' : formatUSD(currentShipping);
-  }
-
-  if ($('co-discount')) $('co-discount').textContent = formatUSD(0);
-  if ($('co-tax')) $('co-tax').textContent = formatUSD(0);
-
-  grandTotal = currentSubtotal + currentShipping;
-  const priceLabel = hasUnconfirmed ? 'Pending Pricing' : (hasTBC ? 'Price on request' : null);
-  $('co-subtotal').textContent = priceLabel || formatUSD(currentSubtotal);
-  if (priceLabel) {
-    $('co-total').textContent = priceLabel;
-  } else if (isShippingQuote) {
-    $('co-total').textContent = formatUSD(currentSubtotal) + ' + Shipping (Quote)';
-  } else {
-    $('co-total').textContent = formatUSD(grandTotal);
-  }
-
-  const isPaymentBlocked = hasIncompletePrice || isShippingQuote || !hasEnabledPaymentMethods;
-  const pendingNotice = $('checkout-pending-notice');
-  const submitBtn = $('place-order-btn');
-  if (pendingNotice) {
-    if (hasUnavailableItem) {
-      pendingNotice.innerHTML = 'One or more artworks in your cart are no longer available for online acquisition (e.g. Sold, Reserved, or Unpublished). Please remove unavailable items or enquire with the gallery.<div style="margin-top: 8px;"><a href="<?= site_url('enquiry') ?>" style="color: var(--teak); text-decoration: underline; font-weight: 500;">Enquire about this work →</a></div>';
-      pendingNotice.style.display = 'block';
-    } else if (hasIncompletePrice) {
-      pendingNotice.innerHTML = (hasPriceChanged
-        ? 'Artwork pricing in the gallery catalogue has been updated to Price on request (TBC). Online payment is unavailable for unpriced works.'
-        : 'One or more artworks in your cart are priced on request (pending USD confirmation). Online payment is unavailable for unpriced works.') +
-        '<div style="margin-top: 8px;"><a href="<?= site_url('enquiry') ?>" style="color: var(--teak); text-decoration: underline; font-weight: 500;">Enquire about this work →</a></div>';
-      pendingNotice.style.display = 'block';
-    } else if (hasPriceChanged) {
-      pendingNotice.innerHTML = 'Artwork pricing has been updated in the gallery catalogue. Please review the updated USD total below before continuing.';
-      pendingNotice.style.display = 'block';
-    } else if (isShippingQuote) {
-      pendingNotice.innerHTML = 'Shipping and insurance charges are quoted separately in USD prior to order confirmation. Online payment is paused for quote-based delivery.<div style="margin-top: 8px;"><a href="<?= site_url('enquiry') ?>" style="color: var(--teak); text-decoration: underline; font-weight: 500;">Request shipping quote via Enquiry →</a></div>';
-      pendingNotice.style.display = 'block';
-    } else {
-      pendingNotice.style.display = 'none';
-    }
-  }
-  if (submitBtn) {
-    submitBtn.disabled = isPaymentBlocked;
-    submitBtn.style.opacity = isPaymentBlocked ? '0.55' : '1';
-    submitBtn.style.cursor = isPaymentBlocked ? 'not-allowed' : 'pointer';
-  }
-}
-
-let checkoutIdempotencyKey = 'CHK-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-
-async function handleOrderSubmit(e) {
-  if (e && typeof e.preventDefault === 'function') e.preventDefault();
-  if (!cart || cart.length === 0) return { allowed: false, reason: 'empty_cart' };
-
-  const state = getCartAvailabilityState();
-  const { catalog, hasIncompletePrice, hasPriceChanged, isShippingQuote, blockReason } = state;
-
-  if (hasPriceChanged && catalog) {
-    cart = cart.map(item => {
-      const art = getLatestCatalogArtwork(item, catalog);
-      return art ? { ...item, p: art.p, currency: art.p === 'TBC' ? 'USD' : (art.currency || item.currency) } : item;
+  function updateTotals() {
+    var total = 0;
+    document.querySelectorAll('.co-item-cb:checked').forEach(function (cb) {
+      total += parseFloat(cb.dataset.price || '0') || 0;
     });
-    saveCart();
-    renderCheckoutItems();
-    const notice = $('checkout-integration-notice');
-    const msg = hasIncompletePrice
-      ? 'Artwork pricing was updated to Price on request (TBC) in the latest catalogue. Online payment is unavailable.'
-      : 'Artwork pricing has changed in the latest catalogue. Please review the updated USD total before continuing.';
-    if (notice) {
-      notice.textContent = msg;
-      notice.style.display = 'block';
-    }
-    if (typeof toast === 'function') toast(msg);
-    return { allowed: false, reason: hasIncompletePrice ? blockReason : 'price_changed' };
+    var del = document.getElementById('checkout-delivery');
+    var isQuote = del && del.value === 'quote';
+    var subEl = document.getElementById('co-subtotal');
+    var shipEl = document.getElementById('co-shipping');
+    var totEl = document.getElementById('co-total');
+    if (subEl) subEl.textContent = fmtUsd(total);
+    if (shipEl) shipEl.textContent = isQuote ? 'Quote on confirmation' : '$0.00 (Complimentary)';
+    if (totEl) totEl.textContent = isQuote ? (fmtUsd(total) + ' + Shipping (Quote)') : fmtUsd(total);
   }
-
-  if (hasIncompletePrice || isShippingQuote) {
-    calculateTotals();
-    const msg = 'Online payment is unavailable until artwork availability, pricing, and shipping are confirmed.';
-    const notice = $('checkout-integration-notice');
-    if (notice) {
-      notice.textContent = msg;
-      notice.style.display = 'block';
-    }
-    if (typeof toast === 'function') toast(msg);
-    return { allowed: false, reason: blockReason };
-  }
-
-  if (window.THE_SPACE_SETTINGS_SERVICE) {
-    window.THE_SPACE_SETTINGS_SERVICE.syncRuntimePaymentConfig();
-  }
-  const enabledMethods = (window.THE_SPACE_PAYMENT_CONFIG?.methods || []).filter(m => m.enabled);
-  const selectedRadio = document.querySelector('input[name="order-pm"]:checked');
-  const selectedId = selectedRadio ? selectedRadio.value : null;
-  const notice = $('checkout-integration-notice');
-  if (!enabledMethods.length || !selectedId || !enabledMethods.some(m => m.id === selectedId)) {
-    refreshCheckoutPaymentMethods();
-    if (notice) {
-      notice.textContent = 'The selected payment method is no longer available. Please select an enabled payment option or contact the gallery.';
-      notice.style.display = 'block';
-    }
-    if (typeof toast === 'function') toast('Selected payment method is unavailable.');
-    return { allowed: false, reason: !enabledMethods.length ? 'no_payment_methods' : 'method_disabled' };
-  }
-
-  if (window.THE_SPACE_ORDER_SERVICE) {
-    const shipVal = $('checkout-delivery') ? $('checkout-delivery').value : '0';
-    const shippingMode = shipVal === 'quote' ? 'quote' : 'collect';
-    try {
-      const res = await window.THE_SPACE_ORDER_SERVICE.createCheckoutOrder({
-        idempotencyKey: checkoutIdempotencyKey,
-        items: cart,
-        paymentMethod: selectedId,
-        shippingMode,
-        shippingUsd: shippingMode === 'quote' ? 0 : 0,
-        buyer: {
-          name: $('order-name')?.value || '',
-          email: $('order-email')?.value || '',
-          phone: $('order-phone')?.value || '',
-          address: $('order-address')?.value || '',
-          city: $('order-city')?.value || '',
-          postcode: $('order-postcode')?.value || ''
-        }
-      });
-      if (!res || !res.ok) {
-        const dupMsg = (res && res.error) ? res.error : 'Duplicate purchase request blocked.';
-        if (notice) { notice.textContent = dupMsg; notice.style.display = 'block'; }
-        if (typeof toast === 'function') toast(dupMsg);
-        return { allowed: false, reason: 'duplicate_order' };
-      }
-      const ord = res.order;
-      const orderedIds = new Set(cart.map(c => c.id));
-      cart = cart.filter(c => !orderedIds.has(c.id));
-      saveCart();
-      upd();
-      if ($('res-ord-ref')) $('res-ord-ref').textContent = ord.orderId;
-      if ($('res-ord-summary')) {
-        const esc = window.escapeHtml || (s => String(s ?? ''));
-        const bankNote = selectedId === 'bank_transfer'
-          ? '<br><span style="color:var(--teak);">Prototype Mode: Bank transfer details will be confirmed by the gallery. Please do not transfer funds based on this preview.</span>'
-          : '';
-        $('res-ord-summary').innerHTML = `
-          <strong>Order Reference:</strong> ${esc(ord.orderId)}<br>
-          <strong>Status:</strong> ${esc(ord.orderStatus)} · <strong>Payment Status:</strong> ${esc(ord.paymentStatus)} (No payment processed)<br>
-          <strong>Preferred Method:</strong> ${esc(selectedId)} · <strong>Total:</strong> ${window.THE_SPACE_ORDER_SERVICE.formatCents(ord.totalCents)}${bankNote}
-        `;
-      }
-      if ($('order-form')) $('order-form').style.display = 'none';
-      if ($('order-success')) $('order-success').style.display = 'block';
-      return { allowed: true, prototypeOrderRecorded: true, orderId: ord.orderId };
-    } catch (err) {
-      const errMsg = err.message || 'Unable to record purchase request. Cart and form details were preserved.';
-      if (notice) { notice.textContent = errMsg; notice.style.display = 'block'; }
-      if (typeof toast === 'function') toast(errMsg);
-      return { allowed: false, reason: 'save_failed' };
-    }
-  }
-
-  if (!window.THE_SPACE_PAYMENT_CONFIG?.integrationEnabled) {
-    const msg = selectedId === 'bank_transfer'
-      ? 'Prototype Mode: Bank transfer details will be confirmed by the gallery. Please do not transfer funds based on this preview.'
-      : 'Payment integration is not yet enabled.';
-    if (notice) {
-      notice.textContent = msg;
-      notice.style.display = 'block';
-    }
-    if (typeof toast === 'function') toast(msg);
-    return { allowed: false, reason: 'integration_disabled' };
-  }
-  return { allowed: false, reason: 'integration_disabled' };
-}
+  document.querySelectorAll('.co-item-cb').forEach(function (cb) {
+    cb.addEventListener('change', updateTotals);
+  });
+  var delSel = document.getElementById('checkout-delivery');
+  if (delSel) delSel.addEventListener('change', updateTotals);
+  updateTotals();
+})();
 </script>
 <?= $this->endSection() ?>

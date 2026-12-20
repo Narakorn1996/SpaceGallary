@@ -3,6 +3,7 @@
 namespace App\Controllers\Frontend;
 
 use App\Controllers\BaseController;
+use App\Services\ArtworkService;
 use App\Services\AuditService;
 use App\Services\SpaceService;
 use CodeIgniter\HTTP\RedirectResponse;
@@ -10,6 +11,22 @@ use CodeIgniter\HTTP\ResponseInterface;
 
 class Contact extends BaseController
 {
+    private const ALLOWED_CHANNELS = [
+        'website_contact',
+        'artwork_enquiry',
+        'register_interest',
+        'event_booking',
+        'visit_booking',
+    ];
+
+    private const ALLOWED_RETURNS = [
+        'contact',
+        'enquiry',
+        'register-interest',
+        'book-event',
+        'book-visit',
+    ];
+
     public function index(): string
     {
         $spaceSvc = new SpaceService();
@@ -19,62 +36,176 @@ class Contact extends BaseController
             $primary = $all[0] ?? null;
         }
 
+        $cSpaceName = (string) ($primary['name_en'] ?? 'Sansai Art Space');
+        $cDesc = "Contact The Collected Space ({$cSpaceName}) for artwork acquisitions, private gallery viewings, events, and press enquiries.";
+        $cImg  = ! empty($primary['hero_media_uid']) ? site_url('media/' . rawurlencode((string) $primary['hero_media_uid'])) : '';
+
         return view('frontend/contact/index', [
             'page'         => 'contact',
             'dbSpace'      => $primary,
             'siteSettings' => $this->siteSettings,
+            'seo'          => [
+                'title'          => 'Contact Us — The Collected Space',
+                'description'    => $cDesc,
+                'og_title'       => 'Contact Us — The Collected Space',
+                'og_description' => $cDesc,
+                'og_url'         => site_url('contact'),
+                'og_image'       => $cImg,
+                'canonical'      => site_url('contact'),
+            ],
         ]);
     }
 
     public function enquiry(): string
     {
-        return view('frontend/contact/enquiry', ['page' => 'enquiry']);
+        $artworkSvc  = new ArtworkService();
+        $artworks    = $artworkSvc->getPublishedForEnquiry();
+        $requestedId = trim((string) $this->request->getGet('id'));
+        $selected    = null;
+
+        if ($requestedId !== '') {
+            foreach ($artworks as $aw) {
+                if ((string) $aw['id'] === $requestedId || strcasecmp((string) $aw['artwork_code'], $requestedId) === 0) {
+                    $selected = $aw;
+                    break;
+                }
+            }
+        } elseif (! empty($artworks)) {
+            $selected = $artworks[0];
+        }
+
+        if ($selected !== null) {
+            $full = $artworkSvc->getById((int) $selected['id']);
+            if ($full !== null && isset($full['images'])) {
+                $selected['images'] = array_values(array_filter(
+                    $full['images'],
+                    static fn ($img) => (int) ($img['is_published'] ?? 0) === 1
+                ));
+            }
+        }
+
+        return view('frontend/contact/enquiry', [
+            'page'            => 'enquiry',
+            'dbArtworks'      => $artworks,
+            'selectedArtwork' => $selected,
+            'requestedId'     => $requestedId,
+            'siteSettings'    => $this->siteSettings,
+        ]);
     }
 
     public function registerInterest(): string
     {
-        return view('frontend/contact/registerInterest', ['page' => 'register-interest']);
+        $spaceSvc = new SpaceService();
+        $primary  = $spaceSvc->getBySlug('sansai', true);
+        if (! $primary) {
+            $all     = $spaceSvc->getPublished();
+            $primary = $all[0] ?? null;
+        }
+
+        return view('frontend/contact/registerInterest', [
+            'page'            => 'register-interest',
+            'dbSpace'         => $primary,
+            'selectedProject' => trim((string) $this->request->getGet('project')),
+            'siteSettings'    => $this->siteSettings,
+        ]);
     }
 
     /**
-     * CSRF-protected public contact / enquiry form writing to MariaDB `enquiries`.
+     * CSRF-protected public contact / enquiry / booking form writing to MariaDB `enquiries`.
      */
     public function submitEnquiry(): RedirectResponse
     {
+        $rawChannel = trim((string) ($this->request->getPost('contact_channel') ?: $this->request->getPost('channel') ?: 'website_contact'));
+        $channel    = in_array($rawChannel, self::ALLOWED_CHANNELS, true) ? $rawChannel : 'website_contact';
+
+        $rawReturn  = trim((string) $this->request->getPost('return_to'));
+        $returnPath = in_array($rawReturn, self::ALLOWED_RETURNS, true) ? $rawReturn : 'contact';
+        $returnUrl  = site_url($returnPath);
+
+        $artworkId = (int) $this->request->getPost('artwork_id');
+        if ($returnPath === 'enquiry' && $artworkId > 0) {
+            $returnUrl .= '?id=' . $artworkId;
+        }
+
         $name    = trim((string) $this->request->getPost('name'));
         $email   = trim((string) $this->request->getPost('email'));
         $phone   = trim((string) $this->request->getPost('phone'));
-        $channel = trim((string) ($this->request->getPost('channel') ?: 'website_contact'));
         $message = trim((string) $this->request->getPost('message'));
 
-        if ($name === '' || ($email === '' && $phone === '') || $message === '') {
-            return redirect()->to(site_url('contact'))->withInput()->with('contact_error', 'Please fill in your name, contact email or phone, and message.');
+        // Build structured message lines for specialized public forms
+        $metaLines = [];
+        $metaMap = [
+            'enquiry_type'      => 'Nature of Enquiry',
+            'preferred_channel' => 'Preferred Contact Channel',
+            'city'              => 'City / Destination',
+            'project'           => 'Programme / Location',
+            'role'              => 'Primary Engagement',
+            'event_title'       => 'Event / Programme',
+            'guests'            => 'Guests',
+            'session_time'      => 'Session Time',
+            'visit_type'        => 'Visit Experience',
+            'visit_date'        => 'Preferred Date',
+            'visit_slot'        => 'Preferred Time Slot',
+            'party_size'        => 'Party Size',
+            'language'          => 'Preferred Language',
+            'notes'             => 'Notes',
+        ];
+        foreach ($metaMap as $postKey => $label) {
+            $val = trim((string) $this->request->getPost($postKey));
+            if ($val !== '') {
+                $metaLines[] = "{$label}: {$val}";
+            }
+        }
+        if ($message !== '') {
+            $metaLines[] = $channel === 'website_contact' ? $message : "Message: {$message}";
+        }
+        $fullMessage = implode("\n", $metaLines);
+
+        if ($name === '' || ($email === '' && $phone === '') || $fullMessage === '') {
+            return redirect()->to($returnUrl)->withInput()->with('contact_error', 'Please fill in all required fields (name, email or phone, and details/message).');
         }
         if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-            return redirect()->to(site_url('contact'))->withInput()->with('contact_error', 'Please enter a valid email address.');
+            return redirect()->to($returnUrl)->withInput()->with('contact_error', 'Please enter a valid email address.');
         }
 
         $db = \Config\Database::connect();
         if (! $this->hasInsertGrant($db, 'enquiries')) {
-            return redirect()->to(site_url('contact'))->withInput()->with('contact_error', 'Online enquiry submission is temporarily unavailable pending database grant activation. Please contact us directly via email or LINE.');
+            return redirect()->to($returnUrl)->withInput()->with('contact_error', 'Online submission is temporarily unavailable pending database grant activation. Please contact us directly via email or LINE.');
         }
 
         try {
+            $validArtworkId = null;
+            $artworkTitleSnapshot = null;
+            if ($artworkId > 0) {
+                $aw = $db->table('artworks')
+                    ->select('id, title_en, artwork_code')
+                    ->where('id', $artworkId)
+                    ->where('is_published', 1)
+                    ->get()
+                    ->getRowArray();
+                if ($aw) {
+                    $validArtworkId = (int) $aw['id'];
+                    $artworkTitleSnapshot = (string) $aw['title_en'];
+                }
+            }
+
             $sys = $db->table('users')->select('id')->where('actor_code', 'sys-core')->get()->getRowArray();
             $actorId = $sys ? (int) $sys['id'] : 1;
             $now = AuditService::utcNow();
             $code = 'ENQ-' . strtoupper(bin2hex(random_bytes(4)));
 
             $db->table('enquiries')->insert([
-                'enquiry_code'    => $code,
-                'contact_name'    => $name,
-                'contact_email'   => $email !== '' ? $email : null,
-                'contact_phone'   => $phone !== '' ? $phone : null,
-                'contact_channel' => substr($channel, 0, 32),
-                'message'         => $message,
-                'enquiry_status'  => 'New',
-                'created_by'      => $actorId,
-                'created_at'      => $now,
+                'enquiry_code'           => $code,
+                'artwork_id'             => $validArtworkId,
+                'artwork_title_snapshot' => $artworkTitleSnapshot,
+                'contact_name'           => $name,
+                'contact_email'          => $email !== '' ? $email : null,
+                'contact_phone'          => $phone !== '' ? substr($phone, 0, 64) : null,
+                'contact_channel'        => $channel,
+                'message'                => $fullMessage,
+                'enquiry_status'         => 'New',
+                'created_by'             => $actorId,
+                'created_at'             => $now,
             ]);
 
             (new AuditService())->record($db, [
@@ -84,12 +215,20 @@ class Contact extends BaseController
                 'entity_type' => 'enquiries',
                 'entity_id'   => $code,
                 'action'      => 'public_submit',
-                'new_values'  => ['channel' => $channel],
+                'new_values'  => ['channel' => $channel, 'artwork_id' => $validArtworkId],
             ]);
 
-            return redirect()->to(site_url('contact'))->with('contact_success', "Thank you! Your inquiry ({$code}) has been received.");
+            $labels = [
+                'artwork_enquiry'   => "Thank you! Your artwork enquiry ({$code}) has been received. A gallery representative will respond within 24 hours.",
+                'register_interest' => "Thank you for connecting with us! Your registration reference is {$code}.",
+                'event_booking'     => "Thank you! Your event RSVP ({$code}) has been received. We look forward to welcoming you.",
+                'visit_booking'     => "Thank you! Your visit appointment request ({$code}) has been received.",
+            ];
+            $successMsg = $labels[$channel] ?? "Thank you! Your inquiry ({$code}) has been received.";
+
+            return redirect()->to($returnUrl)->with('contact_success', $successMsg)->with('contact_ref', $code);
         } catch (\Throwable $e) {
-            return redirect()->to(site_url('contact'))->withInput()->with('contact_error', 'Could not submit inquiry right now. Please try again later.');
+            return redirect()->to($returnUrl)->withInput()->with('contact_error', 'Could not submit right now. Please try again later.');
         }
     }
 

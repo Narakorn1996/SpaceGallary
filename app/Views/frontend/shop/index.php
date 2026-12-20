@@ -79,8 +79,8 @@
         data-aw-artist="<?= esc((string) ($aw['artist_name_en'] ?? ''), 'attr') ?>"
         data-aw-price="<?= esc($priceLabel, 'attr') ?>"
         data-aw-status="<?= esc($stLabel, 'attr') ?>"
-        data-aw-medium="<?= esc((string) ($aw['medium_en'] ?? ''), 'attr') ?>"
-        data-aw-dimensions="<?= esc((string) ($aw['dimensions_label'] ?? ''), 'attr') ?>"
+        data-aw-medium="<?= esc((string) ($aw['medium_tech'] ?? ''), 'attr') ?>"
+        data-aw-dimensions="<?= esc((string) ($aw['dimensions'] ?? ''), 'attr') ?>"
         data-aw-year="<?= esc((string) ($aw['year_label'] ?? ''), 'attr') ?>"
         data-aw-img="<?= esc($imgSrc, 'attr') ?>">
         <div>
@@ -98,8 +98,8 @@
             </div>
           <?php endif; ?>
           <h3 style="margin:4px 0 6px;font-size:22px;font-weight:400;font-family:'Cormorant Garamond',serif;"><?= esc((string) $aw['title_en']) ?></h3>
-          <?php if (! empty($aw['medium_en']) || ! empty($aw['dimensions_label'])): ?>
-            <div style="font-size:12.5px;color:#6b625b;margin-bottom:8px;"><?= esc(implode(' · ', array_filter([$aw['medium_en'] ?? '', $aw['dimensions_label'] ?? '']))) ?></div>
+          <?php if (! empty($aw['medium_tech']) || ! empty($aw['dimensions'])): ?>
+            <div style="font-size:12.5px;color:#6b625b;margin-bottom:8px;"><?= esc(implode(' · ', array_filter([$aw['medium_tech'] ?? '', $aw['dimensions'] ?? '']))) ?></div>
           <?php endif; ?>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;border-top:1px solid #eee8dc;padding-top:10px;">

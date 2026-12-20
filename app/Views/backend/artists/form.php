@@ -277,6 +277,36 @@ $isCurExh   = count($curExhList) > 0;
           <?php endif; ?>
         </div>
 
+        <!-- Linked Artworks (Read-only from Artwork Management) -->
+        <?php $linkedArtworks = $a['artworks'] ?? []; ?>
+        <div class="card">
+          <h4>Linked Artworks (Read-only from Artwork Management) <span class="af-badge <?= ! empty($linkedArtworks) ? 'af-badge-yes' : 'af-badge-no' ?>"><?= count($linkedArtworks) ?> total</span></h4>
+          <?php if (empty($linkedArtworks)): ?>
+            <p style="font-size:12px;color:#8C8A85;margin:0;">No artworks are currently linked to this artist.</p>
+          <?php else: ?>
+            <?php foreach ($linkedArtworks as $law): ?>
+              <div class="child-row" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <?php if (! empty($law['main_media_uid'])): ?>
+                    <img src="<?= site_url('media/' . rawurlencode((string) $law['main_media_uid'])) ?>" alt="<?= esc((string) $law['title_en']) ?>" style="width:44px;height:44px;object-fit:cover;border:1px solid #d9d0bf;border-radius:3px;">
+                  <?php else: ?>
+                    <div style="width:44px;height:44px;border:1px solid #d9d0bf;border-radius:3px;background:#FAF8F3;display:flex;align-items:center;justify-content:center;font-size:10px;color:#8C8A85;">ART</div>
+                  <?php endif; ?>
+                  <div>
+                    <strong><?= esc((string) $law['title_en']) ?></strong>
+                    <div style="font-size:11.5px;color:#6b625b;">
+                      <code><?= esc((string) $law['artwork_code']) ?></code>
+                      · <?= esc(ucfirst((string) ($law['status'] ?? 'available'))) ?>
+                      · <?= ! empty($law['is_published']) ? 'Published' : 'Draft' ?>
+                    </div>
+                  </div>
+                </div>
+                <a href="<?= site_url('backend/artworks?edit=' . (int) $law['id']) ?>" class="af-btn-secondary">Edit Artwork ↗</a>
+              </div>
+            <?php endforeach; ?>
+          <?php endif; ?>
+        </div>
+
         <!-- Education History -->
         <div class="card">
           <h4>Education History</h4>

@@ -24,11 +24,27 @@ class Journal extends BaseController
             ));
         }
 
+        $jTitle = ($pillar !== '' && isset(JournalService::PILLAR_LABELS[$pillar]))
+            ? (JournalService::PILLAR_LABELS[$pillar] . ' — Journal — The Collected Space')
+            : 'Journal — The Collected Space';
+        $jDesc  = 'Essays, exhibition reflections, artist conversations, and cultural notes from The Collected Space.';
+        $jUrl   = ($pillar !== '' && isset(JournalService::PILLAR_LABELS[$pillar]))
+            ? site_url('journal?cat=' . rawurlencode($pillar))
+            : site_url('journal');
+
         return view('frontend/journal/index', [
             'page'         => 'journal',
             'dbArticles'   => $articles,
             'pillarLabels' => JournalService::PILLAR_LABELS,
             'activePillar' => $pillar,
+            'seo'          => [
+                'title'          => $jTitle,
+                'description'    => $jDesc,
+                'og_title'       => $jTitle,
+                'og_description' => $jDesc,
+                'og_url'         => $jUrl,
+                'canonical'      => $jUrl,
+            ],
         ]);
     }
 

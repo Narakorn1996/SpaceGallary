@@ -43,9 +43,5 @@
 <div class="toast" id="toast"></div>
 
 
-<script src="<?= base_url('assets/js/data.js') ?>"></script>
 <script src="<?= base_url('assets/js/main.js') ?>"></script>
-<script>
-// Rendered dynamically by window.THE_SPACE_CMS_SERVICE.applyCmsAndSpacesToPage()
-</script>
 <?= $this->endSection() ?>

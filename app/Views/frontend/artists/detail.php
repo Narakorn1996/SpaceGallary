@@ -104,6 +104,41 @@
           </div>
         <?php endif; ?>
 
+        <?php if (! empty($dbArtist['artworks'])): ?>
+          <div class="artist-section" id="artist-selected-works" data-db-authoritative="1">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+              <h3 style="margin:0;">Selected Works</h3>
+              <?php if (! empty($dbArtist['show_in_shop'])): ?>
+                <a href="<?= site_url('shop?artist=' . rawurlencode((string) $dbArtist['slug'])) ?>" style="font-size:13px;color:var(--teak);text-decoration:underline;">View All in Shop →</a>
+              <?php endif; ?>
+            </div>
+            <div class="gallery-grid">
+              <?php foreach ($dbArtist['artworks'] as $aw):
+                $awImg = ! empty($aw['main_media_uid']) ? site_url('media/' . rawurlencode((string) $aw['main_media_uid'])) : '';
+                $isTbc = ! empty($aw['is_price_tbc']) || $aw['price_usd'] === null || $aw['price_usd'] === '';
+                $awPrice = $isTbc ? 'Price on request' : ('$' . number_format((float) $aw['price_usd'], 2) . ' USD');
+                $awStatus = ucfirst(strtolower((string) ($aw['status'] ?? 'available')));
+                $meta = implode(' · ', array_filter([$aw['medium_tech'] ?? '', $aw['year_label'] ?? '']));
+              ?>
+                <article class="gallery-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+                  <div>
+                    <?php if ($awImg !== ''): ?>
+                      <img src="<?= esc($awImg) ?>" alt="<?= esc((string) $aw['title_en']) ?>" loading="lazy" style="margin-bottom:10px;">
+                    <?php endif; ?>
+                    <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:#4A2E22;margin-bottom:4px;"><?= esc($awStatus) ?></div>
+                    <h4 style="margin:0 0 4px;font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:400;"><?= esc((string) $aw['title_en']) ?></h4>
+                    <?php if ($meta !== ''): ?><div style="font-size:12.5px;color:#6b625b;margin-bottom:6px;"><?= esc($meta) ?></div><?php endif; ?>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #e6dfd2;padding-top:8px;margin-top:8px;">
+                    <strong style="font-size:13px;color:var(--teak);"><?= esc($awPrice) ?></strong>
+                    <a href="<?= site_url('enquiry?id=' . rawurlencode((string) $aw['artwork_code'])) ?>" class="btn ghost" style="padding:5px 10px;font-size:11px;text-decoration:none;">Enquire</a>
+                  </div>
+                </article>
+              <?php endforeach; ?>
+            </div>
+          </div>
+        <?php endif; ?>
+
         <?php if (! empty($dbArtist['gallery'])): ?>
           <div class="artist-section">
             <h3>Studio &amp; Process Gallery</h3>
@@ -238,6 +273,5 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="<?= base_url('assets/js/data.js') ?>"></script>
 <script src="<?= base_url('assets/js/main.js') ?>"></script>
 <?= $this->endSection() ?>

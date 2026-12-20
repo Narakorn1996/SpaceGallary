@@ -513,8 +513,10 @@ const FB_SVG_ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="curre
 const IG_SVG_ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
 
 function renderNewsletterSocialSection(explicitSettings) {
+  if (typeof document !== 'undefined' && document.documentElement && document.documentElement.dataset.mode === 'ci4') return;
   const container = document.getElementById('splashSocialSection');
   if (!container) return;
+  if (container.hasAttribute('data-db-social-authoritative') || container.dataset.dbSocialAuthoritative === '1') return;
   const s = explicitSettings || loadSiteSettings();
   const sm = s && s.socialMedia ? s.socialMedia : null;
   if (!sm || sm.showInNewsletter === false) {
@@ -7240,6 +7242,8 @@ document.addEventListener('click', async function handleFooterNewsletterClick(e)
 
   async function applyCmsAndSpacesToPage() {
     if (typeof document === 'undefined') return;
+    if (document.documentElement && document.documentElement.dataset.mode === 'ci4') return;
+    const isDbAuth = (el) => Boolean(el && (el.dataset.dbAuthoritative === '1' || (typeof el.closest === 'function' && el.closest('[data-db-authoritative="1"]'))));
     // 1. Homepage CMS Hydration (only applies published records; preserves default HTML/Base64 if unchanged or draft)
     const homeHero = getPublishedSection('home_hero');
     if (homeHero) {
@@ -7247,12 +7251,12 @@ document.addEventListener('click', async function handleFooterNewsletterClick(e)
       const titleEl = document.getElementById('cms-home-hero-title');
       const descEl = document.getElementById('cms-home-hero-desc');
       const heroBox = document.getElementById('cms-home-hero');
-      if (pillEl && homeHero.eyebrow) pillEl.textContent = homeHero.eyebrow;
-      if (titleEl && homeHero.title && homeHero.title !== 'The Space between things.') {
+      if (pillEl && !isDbAuth(pillEl) && homeHero.eyebrow) pillEl.textContent = homeHero.eyebrow;
+      if (titleEl && !isDbAuth(titleEl) && homeHero.title && homeHero.title !== 'The Space between things.') {
         titleEl.textContent = homeHero.title;
       }
-      if (descEl && homeHero.body) descEl.textContent = homeHero.body;
-      if (heroBox && homeHero.heroMediaId && window.THE_SPACE_MEDIA_DB) {
+      if (descEl && !isDbAuth(descEl) && homeHero.body) descEl.textContent = homeHero.body;
+      if (heroBox && !isDbAuth(heroBox) && homeHero.heroMediaId && window.THE_SPACE_MEDIA_DB) {
         const url = await window.THE_SPACE_MEDIA_DB.getMediaBlobUrl(homeHero.heroMediaId);
         if (url) heroBox.style.backgroundImage = `url("${url}")`;
       }
@@ -7270,12 +7274,12 @@ document.addEventListener('click', async function handleFooterNewsletterClick(e)
     for (const m of sectionTextMap) {
       const sec = getPublishedSection(m.key);
       if (!sec) continue;
-      if (m.eye) { const el = document.getElementById(m.eye); if (el && el.dataset.dbAuthoritative !== '1' && sec.eyebrow) el.textContent = sec.eyebrow; }
-      if (m.title) { const el = document.getElementById(m.title); if (el && el.dataset.dbAuthoritative !== '1' && sec.title) el.textContent = sec.title; }
-      if (m.body) { const el = document.getElementById(m.body); if (el && el.dataset.dbAuthoritative !== '1' && sec.body) el.textContent = sec.body; }
+      if (m.eye) { const el = document.getElementById(m.eye); if (el && !isDbAuth(el) && sec.eyebrow) el.textContent = sec.eyebrow; }
+      if (m.title) { const el = document.getElementById(m.title); if (el && !isDbAuth(el) && sec.title) el.textContent = sec.title; }
+      if (m.body) { const el = document.getElementById(m.body); if (el && !isDbAuth(el) && sec.body) el.textContent = sec.body; }
       if (m.img && sec.heroMediaId && window.THE_SPACE_MEDIA_DB) {
         const el = document.getElementById(m.img);
-        if (el && el.dataset.dbAuthoritative !== '1') {
+        if (el && !isDbAuth(el)) {
           const url = await window.THE_SPACE_MEDIA_DB.getMediaBlobUrl(sec.heroMediaId);
           if (url) el.style.backgroundImage = `url("${url}")`;
         }
@@ -7287,8 +7291,8 @@ document.addEventListener('click', async function handleFooterNewsletterClick(e)
     if (sansai) {
       const sLoc = document.getElementById('cms-sansai-visit-loc');
       const sHrs = document.getElementById('cms-sansai-visit-hours');
-      if (sLoc && sansai.location) sLoc.textContent = sansai.location;
-      if (sHrs && sansai.openingHours) sHrs.textContent = sansai.openingHours;
+      if (sLoc && !isDbAuth(sLoc) && sansai.location) sLoc.textContent = sansai.location;
+      if (sHrs && !isDbAuth(sHrs) && sansai.openingHours) sHrs.textContent = sansai.openingHours;
 
       const cName = document.getElementById('cms-contact-space-name');
       const cLoc = document.getElementById('cms-contact-location');
@@ -7296,23 +7300,23 @@ document.addEventListener('click', async function handleFooterNewsletterClick(e)
       const cPhone = document.getElementById('cms-contact-phone');
       const cEmail = document.getElementById('cms-contact-email');
       const cLine = document.getElementById('cms-contact-line');
-      if (cName && sansai.name) cName.textContent = sansai.name;
-      if (cLoc && sansai.address) cLoc.textContent = sansai.address;
-      if (cHrs && sansai.openingHours) cHrs.textContent = sansai.openingHours;
-      if (cPhone && sansai.contactPhone) {
+      if (cName && !isDbAuth(cName) && sansai.name) cName.textContent = sansai.name;
+      if (cLoc && !isDbAuth(cLoc) && sansai.address) cLoc.textContent = sansai.address;
+      if (cHrs && !isDbAuth(cHrs) && sansai.openingHours) cHrs.textContent = sansai.openingHours;
+      if (cPhone && !isDbAuth(cPhone) && sansai.contactPhone) {
         cPhone.textContent = sansai.contactPhone;
         cPhone.href = 'tel:' + sansai.contactPhone.replace(/[^+\d]/g, '');
       }
-      if (cEmail && sansai.contactEmail) {
+      if (cEmail && !isDbAuth(cEmail) && sansai.contactEmail) {
         cEmail.textContent = sansai.contactEmail;
         cEmail.href = 'mailto:' + sansai.contactEmail;
       }
-      if (cLine && sansai.lineHandle) cLine.textContent = sansai.lineHandle;
+      if (cLine && !isDbAuth(cLine) && sansai.lineHandle) cLine.textContent = sansai.lineHandle;
     }
 
     // 3. Spaces Directory Hydration (spaces) — skip when server-rendered from MariaDB
     const spaceListEl = document.getElementById('spaceList');
-    if (spaceListEl && spaceListEl.dataset.dbAuthoritative !== '1') {
+    if (spaceListEl && !isDbAuth(spaceListEl)) {
       const pubSpaces = getSpaces({ includeDrafts: false });
       const resolvedUrls = new Map();
       if (window.THE_SPACE_MEDIA_DB) {

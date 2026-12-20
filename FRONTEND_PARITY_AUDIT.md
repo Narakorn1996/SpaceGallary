@@ -4,7 +4,7 @@
 - **Prototype Source of Truth:** `C:\Dev Projects\SpaceGallary\FrontEnd\` (`22` `.html` files)
 - **Target CI4 Project:** `C:\Dev Projects\SpaceGallary-Production-CI4` (`app/Controllers/Frontend/`, `app/Views/frontend/`, `public/assets/`)
 - **Audit Date:** `2026-12-20`
-- **Status:** Read-only scan complete — **no application code modified.**
+- **Status:** **Batches F1–F4 Complete (`19/19` active public pages `[x] Done`, `3` deferred pages unchanged).** `public/assets/js/main.js` hardened and stripped (`7,411` → `1,936` lines / `80,299` bytes).
 
 ---
 
@@ -15,10 +15,11 @@
 | Legacy `.html` internal links (`HTML_LINK`) | **`0` found (PASS)** |
 | Broken relative paths `../images`, `../assets`, `../FrontEnd` (`REL_PATH`) | **`0` found (PASS)** |
 | Inline `data:image/` Base64 strings (`BASE64`) | **`2` files** (`wine/index.php`, `wine/detail.php` — currently 404-gated) |
-| Pages still loading `data.js` (`DATA_JS`) | **`13` views** (see table below) |
-| Forms still using JS submit / mock stubs (`JS_SUBMIT` / `LEGACY_SVC`) | **`5` interactive views** (`enquiry`, `register-interest`, `book-event`, `book-visit`, `checkout`) |
-| OpenGraph + Canonical + Meta Description (`OG_META`) | **`11/11` core public pages** (Batch F4 complete; `journal/detail.php` inline SEO preserved) |
-| MariaDB authoritative views (`data-db-authoritative="1"`) | **`9` core pages** (`home`, `spaces`, `sansai`, `shop`, `events`, `exhibition-detail`, `journal`, `journal-detail`, `contact`) |
+| Pages still loading `data.js` (`DATA_JS`) | **`3` deferred views only** (`wine/index.php`, `wine/detail.php` — 404-gated; `demo/settings.php` — admin-gated) |
+| Forms still using JS submit / mock stubs (`JS_SUBMIT` / `LEGACY_SVC`) | **`0` active public forms** (Batches F2 & F3 complete; `enquiry`, `register-interest`, `book-event`, `book-visit`, `checkout`, and `layouts/footer.php` all post via CSRF to CI4/MariaDB) |
+| OpenGraph + Canonical + Meta Description (`OG_META`) | **`11/11` core public pages** (Batch F4 complete via `layouts/seo_meta.php`; `journal/detail.php` inline SEO preserved) |
+| MariaDB authoritative views (`data-db-authoritative="1"`) | **`15` active public pages** (`home`, `spaces`, `sansai`, `artist`, `shop`, `checkout`, `events`, `exhibition-detail`, `book-event`, `book-visit`, `journal`, `journal-detail`, `contact`, `enquiry`, `register-interest`) |
+| `public/assets/js/main.js` dead prototype code | **Stripped** (`7,411` lines / `321,585` bytes → **`1,936` lines / `80,299` bytes**, `-75.0%`, `DEAD_REF_HITS=0`; `?v=filemtime` added to all 22 views) |
 
 ---
 
@@ -89,4 +90,4 @@
 
 ---
 
-> **Read-Only Audit Complete.** Waiting for your review and approval before editing any files.
+> **Status Summary:** Batches F1, F2, F3, and F4 are complete, and `public/assets/js/main.js` dead prototype services have been removed. Only deferred items (`wine/index.php`, `wine/detail.php`, `demo/settings.php`, `#am` account modal stub in `layouts/cart.php`, and `shop/index.php` modal `Enquire`-only action) remain unchanged until explicitly authorized.

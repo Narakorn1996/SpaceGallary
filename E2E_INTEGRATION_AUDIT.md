@@ -8,7 +8,9 @@
   - **Wired & Verified:** `2` partial/complete items (`Artists Directory` & `Artist Profile` core fields, `Spaces` directory listing)
   - **Gap Found:** **`14` integration gaps** across Website Settings, Home, Shop, Events/Exhibitions, Journal, Spaces/Sansai, Contact, Cart Drawer, Checkout, and Wine Mode.
 
-> **Root Cause Pattern:** Most CI4 Public Frontend views were ported from the static HTML5 prototype with `data.js` + `main.js` still reading browser `localStorage` (`THE_SPACE_SITE_SETTINGS_V1`, `THE_SPACE_JOURNAL_V1`, `THE_SPACE_CATALOG_SERVICE`, `THE_SPACE_CMS_SERVICE`, `THE_SPACE_CUSTOMER_SERVICE`). Even where CI4 Frontend controllers already query MariaDB (`Shop.php`, `Events.php`, `Journal.php`), several views either ignore the passed `$db*` variables or let client-side JS overwrite the server-rendered DOM.
+> **Post-Fix Notice (2026-12-20):** The Root Cause Pattern below reflects a historical pre-fix snapshot superseded by Frontend Parity Batches **F1–F4** (`FRONTEND_PARITY_AUDIT.md`), artist linked artworks, and `public/assets/js/main.js` DB-authoritative guards & cleanup (`7,411` → `1,936` lines / `80,299` bytes, `DEAD_REF_HITS=0`, `?v=filemtime` added across all 22 views). Active public frontend views no longer load `data.js` or read `THE_SPACE_CMS_SERVICE` / `THE_SPACE_ORDER_SERVICE` / `THE_SPACE_CATALOG_SERVICE` (only deferred `wine/` pages remain HTTP `404`-gated and admin-gated `demo/settings.php` keeps `THE_SPACE_SETTINGS_SERVICE`).
+>
+> **Root Cause Pattern (Historical Snapshot):** Most CI4 Public Frontend views were ported from the static HTML5 prototype with `data.js` + `main.js` still reading browser `localStorage` (`THE_SPACE_SITE_SETTINGS_V1`, `THE_SPACE_JOURNAL_V1`, `THE_SPACE_CATALOG_SERVICE`, `THE_SPACE_CMS_SERVICE`, `THE_SPACE_CUSTOMER_SERVICE`). Even where CI4 Frontend controllers already query MariaDB (`Shop.php`, `Events.php`, `Journal.php`), several views either ignore the passed `$db*` variables or let client-side JS overwrite the server-rendered DOM.
 
 ---
 

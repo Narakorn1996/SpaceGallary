@@ -764,6 +764,8 @@ const ac = w => {
 // Filter handler
 function filt(box, list, key, render, target, cats) {
   if (!$(box) || !$(target)) return;
+  // Keep CI4's article cards, cover images and category links intact.
+  if ($(target).closest('[data-db-authoritative="1"]')) return;
   let activeList = list;
   if (render === er && !isWineEventsEnabled()) {
     activeList = list.filter(i => !isWineEvent(i));

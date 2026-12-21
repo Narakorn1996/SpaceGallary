@@ -39,7 +39,7 @@
 
 <?= $this->section('content') ?>
 <section class="page on" id="home" data-db-authoritative="1">
-  <div class="hero" id="cms-home-hero" style="<?= $heroImg !== '' ? "background-image:url('" . esc($heroImg, 'attr') . "');" : 'background:linear-gradient(135deg,#2e2119,#4a2e22);' ?>min-height:68vh;display:flex;align-items:center;">
+  <div class="hero" id="cms-home-hero" style="background-image:url('<?= $heroImg !== '' ? esc($heroImg, 'attr') : 'data:image/jpeg;base64,' . file_get_contents(__DIR__ . '/hero.jpg.b64') ?>');min-height:68vh;display:flex;align-items:center;">
     <div class="wrap" style="padding:72px 24px;color:#fff;">
       <span class="pill" id="cms-home-hero-pill" style="border-color:rgba(255,255,255,.5);color:#fff;"><?= esc((string) ($heroSec['eyebrow_en'] ?? 'A cultural project from Thailand')) ?></span>
       <h1 id="cms-home-hero-title" style="font-family:'Cormorant Garamond',serif;font-size:clamp(42px,6vw,78px);font-weight:400;line-height:1.05;margin:16px 0;"><?= esc((string) ($heroSec['title_en'] ?? 'The Space between things.')) ?></h1>
@@ -69,12 +69,13 @@
   <?php if ($primarySpace): ?>
     <div class="wrap" style="padding:20px 24px 60px;">
       <div class="g2" style="align-items:center;gap:40px;">
-        <div class="img tall" id="cms-home-space-img" style="<?= $spaceImg !== '' ? "background-image:url('" . esc($spaceImg, 'attr') . "');background-size:cover;background-position:center;" : 'background:var(--paper);border:1px solid #d9d0bf;' ?>min-height:320px;"></div>
+        <div class="img tall" id="cms-home-space-img" style="background-image:url('<?= $spaceImg !== '' ? esc($spaceImg, 'attr') : 'data:image/jpeg;base64,' . file_get_contents(__DIR__ . '/space.jpg.b64') ?>');background-size:cover;background-position:center;min-height:320px;"></div>
         <div>
           <div class="eyebrow" id="cms-home-space-eyebrow"><?= esc((string) ($spaceSec['eyebrow_en'] ?? ('Space No. ' . ($primarySpace['space_no'] ?? '01') . (! empty($primarySpace['is_open']) ? ' · Now open' : '')))) ?></div>
           <h2 id="cms-home-space-title"><?= esc((string) ($spaceSec['title_en'] ?? $primarySpace['name_en'])) ?></h2>
           <p class="lead" id="cms-home-space-desc"><?= esc((string) ($spaceSec['body_en'] ?? ($primarySpace['short_desc_en'] ?? ''))) ?></p>
-          <a href="<?= site_url(($primarySpace['slug'] ?? '') === 'sansai' ? 'sansai' : 'spaces') ?>" class="btn ghost" style="margin-top:16px;">Visit Space →</a>
+          <a href="<?= site_url(($primarySpace['slug'] ?? '') === 'sansai' ? 'sansai' : 'spaces') ?>" class="btn" style="margin-top:16px;">Enter the Space</a>
+          <a href="<?= site_url('spaces') ?>" class="btn ghost" style="margin-top:16px;">All Spaces</a>
         </div>
       </div>
     </div>
@@ -129,8 +130,8 @@
 </section>
 
 <!-- Splash Newsletter Modal (server-rendered social links + CSRF-protected POST) -->
-<div id="splashModal" style="display:none;position:fixed;inset:0;background:rgba(20,20,20,0.65);backdrop-filter:blur(5px);z-index:9999;align-items:center;justify-content:center;padding:16px;">
-  <div style="background:#ffffff;max-width:520px;width:100%;padding:32px;position:relative;border:1px solid #d9d0bf;">
+<div id="splashModal" role="dialog" aria-modal="true" aria-label="Newsletter" style="display:none;position:fixed;inset:0;background:rgba(20,20,20,0.65);backdrop-filter:blur(5px);z-index:11000;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#ffffff;max-height:100%;overflow:auto;box-sizing:border-box;max-width:580px;width:100%;padding:32px;position:relative;border:1px solid #d9d0bf;">
     <button type="button" onclick="closeSplashModal()" aria-label="Close" style="position:absolute;top:12px;right:14px;background:transparent;border:none;font-size:22px;cursor:pointer;">×</button>
     <div id="splashFormContent">
       <div class="eyebrow">Newsletter</div>
@@ -139,13 +140,27 @@
       <form id="splashNewsletterForm" method="post" action="<?= site_url('newsletter/subscribe') ?>">
         <?= csrf_field() ?>
         <input type="email" id="splashEmail" name="email" placeholder="Enter your email address here" required class="f" style="width:100%;margin-bottom:10px;">
+        <input type="hidden" name="interest_form" value="1">
+        <fieldset style="border:0;padding:0;margin:0 0 18px;text-align:left;">
+          <legend style="margin-bottom:8px;">Choose your interests</legend>
+          <?php foreach ([
+              'news' => 'Artist News, Exhibitions, Events, Stories and Podcasts',
+              'works' => 'Available Works, Fairs, Online Exhibitions and Prints',
+              'promotions' => 'Books, Artist Signings, Seasonal Promotions',
+          ] as $key => $label): ?>
+            <label style="display:flex;gap:10px;margin:8px 0;font-size:14px;align-items:start;">
+              <input type="checkbox" name="interest[]" value="<?= esc($key) ?>" checked style="width:auto;">
+              <?= esc($label) ?>
+            </label>
+          <?php endforeach ?>
+        </fieldset>
         <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:#5a524c;margin-bottom:14px;">
           <input type="checkbox" name="consent" value="1" required style="width:auto;margin-top:2px;">
-          <span>I agree to receive newsletter updates under the Privacy Policy (PDPA).</span>
+          <span>I agree to receive newsletter updates under the <a href="<?= site_url('privacy-pdpa') ?>">Privacy Policy (PDPA)</a>.</span>
         </label>
         <button type="submit" id="splashSubmitBtn" class="btn" style="width:100%;">Subscribe</button>
       </form>
-      <div id="splashMsg" style="font-size:12.5px;margin-top:10px;"></div>
+      <div id="splashMsg" role="status" style="font-size:12.5px;margin-top:10px;"></div>
       <?php
         $hasFb = $showSocial && ! empty($fb['enabled']) && ! empty($fb['url']);
         $hasIg = $showSocial && ! empty($ig['enabled']) && ! empty($ig['url']);
@@ -155,6 +170,11 @@
         <?php if ($hasIg): ?><a href="<?= esc((string) $ig['url'], 'attr') ?>" target="_blank" rel="noopener noreferrer" style="color:var(--teak);text-decoration:underline;">Instagram ↗</a><?php endif; ?>
       </div>
     </div>
+    <div id="splashSuccessContent" hidden style="text-align:center;padding:24px 0;">
+      <h2>Thank you for joining</h2>
+      <p>You are now subscribed to The Space newsletter. We look forward to sharing our latest exhibitions, available works, and stories with you.</p>
+      <button class="btn" type="button" onclick="closeSplashModal()">Continue to The Space</button>
+    </div>
   </div>
 </div>
 
@@ -163,21 +183,63 @@
 <div class="toast" id="toast"></div>
 <script src="<?= base_url('assets/js/main.js') ?>?v=<?= @filemtime(FCPATH . 'assets/js/main.js') ?: '1' ?>"></script>
 <script>
-function openSplashModal() { var m = document.getElementById('splashModal'); if (m) m.style.display = 'flex'; }
-function closeSplashModal() { var m = document.getElementById('splashModal'); if (m) m.style.display = 'none'; }
+const splash = document.getElementById('splashModal');
+let previousFocus;
+function openSplashModal() {
+  previousFocus = document.activeElement;
+  splash.style.display = 'flex';
+  splash.querySelector('button').focus({preventScroll:true});
+}
+function closeSplashModal() {
+  splash.style.display = 'none';
+  previousFocus?.focus({preventScroll:true});
+}
+window.addEventListener('load', () => setTimeout(openSplashModal, 400), {once:true});
+splash.addEventListener('click', e => { if (e.target === splash) closeSplashModal(); });
+splash.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeSplashModal();
+  if (e.key !== 'Tab') return;
+  const controls = [...splash.querySelectorAll('button, input, a')].filter(el => el.offsetWidth && !el.disabled);
+  const first = controls[0], last = controls[controls.length - 1];
+  if (e.shiftKey && e.target === first || !e.shiftKey && e.target === last) {
+    e.preventDefault();
+    (e.shiftKey ? last : first).focus();
+  }
+});
 document.getElementById('splashNewsletterForm')?.addEventListener('submit', async function (e) {
   e.preventDefault();
   var form = e.target;
   var msg = document.getElementById('splashMsg');
+  if (!form.querySelector('input[name="interest[]"]:checked')) {
+    msg.textContent = 'Please choose at least one interest.';
+    return;
+  }
+  const submit = document.getElementById('splashSubmitBtn');
+  if (submit.disabled) return;
+  submit.disabled = true;
   try {
     var res = await fetch(form.action, { method: 'POST', headers: { 'Accept': 'application/json' }, body: new FormData(form) });
+    const token = res.headers.get('X-CSRF-Refresh');
+    if (token) {
+      for (const input of document.getElementsByName(<?= json_encode(csrf_token()) ?>)) {
+        input.defaultValue = input.value = token;
+      }
+    }
     var data = await res.json().catch(function () { return { ok: false, message: 'Unexpected response' }; });
     msg.style.color = data.ok ? '#2E7D32' : '#8E2B26';
     msg.textContent = data.message || (data.ok ? 'Subscribed!' : 'Subscription failed.');
-    if (data.ok) form.reset();
+    if (res.ok && data.ok) {
+      document.getElementById('splashFormContent').hidden = true;
+      const success = document.getElementById('splashSuccessContent');
+      success.hidden = false;
+      form.reset();
+      if (splash.style.display === 'flex') success.querySelector('button').focus();
+    }
   } catch (err) {
     msg.style.color = '#8E2B26';
     msg.textContent = 'Could not submit subscription. Please try again.';
+  } finally {
+    submit.disabled = false;
   }
 });
 </script>

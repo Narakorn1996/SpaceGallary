@@ -6,14 +6,14 @@
       </div>
 
       <div style="position:relative;">
-        <button id="prefDropdownBtn" onclick="togglePrefDropdown()" style="background:transparent;border:none;color:#ffffff;font-size:11px;font-family:'Inter',sans-serif;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:4px 0;">
+        <button id="prefDropdownBtn" type="button" aria-controls="prefDropdownModal" aria-expanded="false" style="background:transparent;border:none;color:#ffffff;font-size:11px;font-family:'Inter',sans-serif;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:4px 0;">
           <span style="font-size:13px;">🚚</span>
           <span id="topPrefDisplay">🇫🇷 FRANCE / INC-VAT / EUR €</span>
           <span id="topPrefArrow" style="font-size:9px;">▲</span>
         </button>
 
         <!-- Language & Currency Selection Dropdown Box (Matching user image) -->
-        <div class="pref-dropdown" id="prefDropdownModal" style="position:absolute;top:100%;right:0;width:320px;background:#ffffff;color:#111111;box-shadow:0 18px 45px rgba(0,0,0,0.3);border:1px solid #E5E5E5;border-radius:3px;padding:24px;display:none;flex-direction:column;z-index:10001;text-align:left;">
+        <div class="pref-dropdown" id="prefDropdownModal" style="position:absolute;top:100%;right:0;width:min(320px,90vw);max-height:75vh;overflow:auto;box-sizing:border-box;background:#ffffff;color:#111111;box-shadow:0 18px 45px rgba(0,0,0,0.3);border:1px solid #E5E5E5;border-radius:3px;padding:24px;display:none;flex-direction:column;z-index:10001;text-align:left;">
 
           <div style="margin-bottom:18px;">
             <label style="font-family:'Inter',sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#111111;margin-bottom:6px;display:flex;align-items:center;gap:8px;">
@@ -61,7 +61,56 @@
             </select>
           </div>
 
-          <button type="button" onclick="saveUserPreferences()" style="width:100%;background:#000000;color:#ffffff;border:none;font-family:'Inter',sans-serif;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:14px;cursor:pointer;border-radius:0;margin-top:10px;transition:background .2s ease;">CONFIRM</button>
+          <button type="button" id="savePreferences" style="width:100%;background:#000000;color:#ffffff;border:none;font-family:'Inter',sans-serif;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:14px;cursor:pointer;border-radius:0;margin-top:10px;transition:background .2s ease;">CONFIRM</button>
         </div>
       </div>
     </div>
+<script>
+(() => {
+  const byId = id => document.getElementById(id);
+  const button = byId('prefDropdownBtn');
+  const panel = byId('prefDropdownModal');
+  const fields = {
+    country: byId('prefCountrySelect'), language: byId('prefLangSelect'),
+    buyerType: byId('prefBuyerSelect'), currency: byId('prefCurrencySelect')
+  };
+  const key = 'the_space_user_pref';
+  let saved = {country:'FR', language:'en', buyerType:'private', currency:'EUR'};
+  try { Object.assign(saved, JSON.parse(localStorage.getItem(key))); } catch {}
+  function restore() {
+    for (const [name, field] of Object.entries(fields)) {
+      if ([...field.options].some(option => option.value === saved[name])) field.value = saved[name];
+    }
+    const vat = fields.buyerType.value === 'professional' ? 'EX-VAT' : 'INC-VAT';
+    const currency = fields.currency.selectedOptions[0].text.replace(/^\S+\s+/, '');
+    byId('topPrefDisplay').textContent = fields.country.selectedOptions[0].text + ' / ' + vat + ' / ' + currency;
+  }
+  function toggle(open) {
+    panel.style.display = open ? 'flex' : 'none';
+    button.setAttribute('aria-expanded', String(open));
+    byId('topPrefArrow').textContent = open ? '▲' : '▼';
+    if (open) restore();
+  }
+  restore();
+  button.addEventListener('click', () => toggle(panel.style.display === 'none'));
+  byId('savePreferences').addEventListener('click', () => {
+    saved = Object.fromEntries(Object.entries(fields).map(([name, field]) => [name, field.value]));
+    const country = fields.country.selectedOptions[0];
+    saved.countryName = country.text.replace(/^\S+\s+/, '');
+    saved.countryFlag = country.dataset.flag;
+    try { localStorage.setItem(key, JSON.stringify(saved)); } catch {}
+    restore();
+    toggle(false);
+    button.focus();
+  });
+  document.addEventListener('click', e => {
+    if (!panel.contains(e.target) && !button.contains(e.target)) toggle(false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && panel.style.display === 'flex') {
+      toggle(false);
+      button.focus();
+    }
+  });
+})();
+</script>

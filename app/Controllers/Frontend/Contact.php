@@ -238,6 +238,19 @@ class Contact extends BaseController
      */
     public function subscribeNewsletter(): ResponseInterface
     {
+        $this->response->setHeader('X-CSRF-Refresh', csrf_hash());
+        $interests = $this->request->getPost('interest');
+        $evidence = null;
+        if ($this->request->getPost('interest_form') !== null || $interests !== null) {
+            $allowed = ['news', 'works', 'promotions'];
+            if (! is_array($interests) || ! array_is_list($interests) || count($interests) < 1
+                || count($interests) > count($allowed)
+                || array_filter($interests, static fn ($item) => ! in_array($item, $allowed, true))) {
+                return $this->response->setStatusCode(422)->setJSON(['ok' => false, 'message' => 'Please choose valid newsletter interests.']);
+            }
+            $evidence = 'Newsletter interests: ' . implode(', ', array_intersect($allowed, $interests));
+        }
+
         $email   = strtolower(trim((string) $this->request->getPost('email')));
         $consent = ! empty($this->request->getPost('consent'));
 
@@ -291,6 +304,7 @@ class Contact extends BaseController
                 'consent_status'  => 'Granted',
                 'consent_source'  => 'homepage_splash_modal',
                 'policy_version'  => 'PDPA-v1',
+                'evidence_note'   => $evidence,
                 'recorded_by'     => $actorId,
                 'recorded_at'     => $now,
             ]);

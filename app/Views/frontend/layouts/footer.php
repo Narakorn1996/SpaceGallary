@@ -40,6 +40,12 @@
         headers: { 'Accept': 'application/json' },
         body: new FormData(form)
       });
+      const token = res.headers.get('X-CSRF-Refresh');
+      if (token) {
+        for (const input of document.getElementsByName(<?= json_encode(csrf_token()) ?>)) {
+          input.defaultValue = input.value = token;
+        }
+      }
       var data = await res.json().catch(function () { return { ok: false, message: 'Unexpected response.' }; });
       if (msg) {
         msg.style.color = data.ok ? '#A5D6A7' : '#EF9A9A';

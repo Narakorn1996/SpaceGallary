@@ -6,7 +6,7 @@
   $heroImg  = ! empty($sp['hero_media_uid'])
       ? site_url('media/' . rawurlencode((string) $sp['hero_media_uid']))
       : (($heroSec && ! empty($heroSec['hero_media_uid'])) ? site_url('media/' . rawurlencode((string) $heroSec['hero_media_uid'])) : '');
-  $gallery  = $sp['gallery'] ?? [];
+  $gallery  = $sp['media'] ?? $sp['gallery'] ?? [];
 ?>
 <?= $this->section('head') ?>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -68,7 +68,7 @@
         <div class="g3">
           <?php foreach ($gallery as $g): ?>
             <figure style="margin:0;background:var(--white);border:1px solid #d9d0bf;padding:10px;">
-              <img src="<?= site_url('media/' . rawurlencode((string) $g['media_uid'])) ?>" alt="<?= esc((string) ($g['caption_en'] ?: ($sp['name_en'] ?? 'Space'))) ?>" style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block;" loading="lazy">
+              <img src="<?= site_url('media/' . rawurlencode((string) $g['media_uid'])) ?>" alt="<?= esc((string) (($g['caption_en'] ?? '') ?: ($sp['name_en'] ?? 'Space'))) ?>" style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block;" loading="lazy">
               <?php if (! empty($g['caption_en'])): ?><figcaption style="font-size:12.5px;color:#6b625b;margin-top:6px;"><?= esc((string) $g['caption_en']) ?></figcaption><?php endif; ?>
             </figure>
           <?php endforeach; ?>

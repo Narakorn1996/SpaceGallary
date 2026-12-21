@@ -187,11 +187,15 @@ class MediaStorageService
             $pubSpace = $this->db->table('spaces')
                 ->where(['hero_media_id' => $mediaId, 'status' => 'published'])
                 ->countAllResults() > 0;
+            $pubSpaceGallery = $this->db->table('space_media sm')
+                ->join('spaces s', 's.id = sm.space_id')
+                ->where(['sm.media_id' => $mediaId, 's.status' => 'published'])
+                ->countAllResults() > 0;
             $pubJournal = $this->db->table('journal_articles')
                 ->where(['status' => 'published'])
                 ->groupStart()->where('cover_media_id', $mediaId)->orWhere('og_media_id', $mediaId)->groupEnd()
                 ->countAllResults() > 0;
-            if (! $pubPortrait && ! $pubGallery && ! $pubArtwork && ! $pubArtworkImg && ! $pubExhibition && ! $pubSpace && ! $pubJournal) {
+            if (! $pubPortrait && ! $pubGallery && ! $pubArtwork && ! $pubArtworkImg && ! $pubExhibition && ! $pubSpace && ! $pubSpaceGallery && ! $pubJournal) {
                 return null;
             }
         }

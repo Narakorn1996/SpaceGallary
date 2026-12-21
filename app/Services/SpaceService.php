@@ -32,6 +32,9 @@ class SpaceService extends AbstractEntityService
     {
         return $this->db->table('spaces s')
             ->select('s.*, m.media_uid AS hero_media_uid')
+            ->select('(SELECT asset.media_uid FROM space_media sm
+                JOIN media_assets asset ON asset.id = sm.media_id
+                WHERE sm.space_id = s.id ORDER BY sm.display_order, sm.id LIMIT 1) AS first_gallery_uid', false)
             ->join('media_assets m', 'm.id = s.hero_media_id', 'left')
             ->where('s.status', 'published')
             ->orderBy('s.display_order', 'ASC')

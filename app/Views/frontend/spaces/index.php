@@ -18,6 +18,12 @@
     <div class="g3">
       <?php foreach ($dbSpaces as $sp): ?>
         <div class="card" style="background:var(--white);border:1px solid #d9d0bf;padding:20px;">
+          <?php $coverUid = $sp['hero_media_uid'] ?? $sp['first_gallery_uid'] ?? ''; ?>
+          <?php if ($coverUid !== ''): ?>
+            <img src="<?= esc(site_url('media/' . rawurlencode((string) $coverUid)), 'attr') ?>"
+                 alt="<?= esc((string) $sp['name_en'], 'attr') ?>"
+                 style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:18px;">
+          <?php endif; ?>
           <div class="eyebrow">Space No. <?= esc((string) ($sp['space_no'] ?? '')) ?></div>
           <h3><?= esc((string) $sp['name_en']) ?></h3>
           <?php if (! empty($sp['location'])): ?><p style="font-size:13px;color:#6b625b;"><?= esc((string) $sp['location']) ?></p><?php endif; ?>

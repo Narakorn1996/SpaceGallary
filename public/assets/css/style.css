@@ -73,7 +73,7 @@ nav a.on, nav a:hover { border-color: var(--frame); }
 .page.on { display: block; }
 
 .hero { position: relative; height: 86vh; min-height: 520px; background-size: cover; background-position: center; }
-.hero:before { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(30,20,15,.7), rgba(30,20,15,0) 60%); }
+.hero:before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, rgba(30,20,15,.7), rgba(30,20,15,0) 60%); }
 .hero .in { position: absolute; inset: auto 0 60px; max-width: 1280px; margin: auto; padding: 0 28px; color: #fff; }
 .hero h1 { font-family: 'Cormorant Garamond', serif; font-weight: 400; font-size: clamp(46px,7vw,104px); line-height: .95; }
 .hero h1 i { color: var(--glow); }

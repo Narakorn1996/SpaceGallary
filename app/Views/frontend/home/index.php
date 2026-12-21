@@ -34,7 +34,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= esc($pageTitle) ?></title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans+Thai:wght@300;400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="<?= base_url('assets/css/style.css') ?>">
+<link rel="stylesheet" href="<?= base_url('assets/css/style.css') ?>?v=<?= filemtime(FCPATH . 'assets/css/style.css') ?>">
 <?= $this->endSection() ?>
 
 <?= $this->section('content') ?>

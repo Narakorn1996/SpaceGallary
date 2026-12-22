@@ -139,6 +139,7 @@
       <p style="font-size:14px;color:#4a433e;line-height:1.6;margin:0 0 18px;">Receive exhibition openings, new artist profiles, and essays from The Collected Space.</p>
       <form id="splashNewsletterForm" method="post" action="<?= site_url('newsletter/subscribe') ?>">
         <?= csrf_field() ?>
+        <input type="hidden" name="consent_source" value="homepage_splash_modal">
         <input type="email" id="splashEmail" name="email" placeholder="Enter your email address here" required class="f" style="width:100%;margin-bottom:10px;">
         <input type="hidden" name="interest_form" value="1">
         <fieldset style="border:0;padding:0;margin:0 0 18px;text-align:left;">

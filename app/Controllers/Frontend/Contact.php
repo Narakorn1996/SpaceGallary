@@ -239,6 +239,16 @@ class Contact extends BaseController
     public function subscribeNewsletter(): ResponseInterface
     {
         $this->response->setHeader('X-CSRF-Refresh', csrf_hash());
+        $allowedSources = ['homepage_splash_modal', 'footer_newsletter'];
+        $rawSource = $this->request->getPost('consent_source');
+        if ($rawSource !== null) {
+            if (! is_string($rawSource) || ! in_array(trim($rawSource), $allowedSources, true)) {
+                return $this->response->setStatusCode(422)->setJSON(['ok' => false, 'message' => 'Invalid newsletter source.']);
+            }
+            $consentSource = trim($rawSource);
+        } else {
+            $consentSource = 'homepage_splash_modal';
+        }
         $interests = $this->request->getPost('interest');
         $evidence = null;
         if ($this->request->getPost('interest_form') !== null || $interests !== null) {
@@ -277,7 +287,7 @@ class Contact extends BaseController
                 $db->table('newsletter_subscriptions')->where('id', $subId)->update([
                     'subscription_status' => 'Subscribed',
                     'consent_status'      => 'Granted',
-                    'consent_source'      => 'homepage_splash_modal',
+                    'consent_source'      => $consentSource,
                     'subscribed_at'       => $now,
                     'unsubscribed_at'     => null,
                     'updated_by'          => $actorId,
@@ -289,7 +299,7 @@ class Contact extends BaseController
                     'email_normalized'    => $email,
                     'subscription_status' => 'Subscribed',
                     'consent_status'      => 'Granted',
-                    'consent_source'      => 'homepage_splash_modal',
+                    'consent_source'      => $consentSource,
                     'subscribed_at'       => $now,
                     'created_by'          => $actorId,
                     'created_at'          => $now,
@@ -302,7 +312,7 @@ class Contact extends BaseController
                 'subscription_id' => $subId,
                 'channel'         => 'newsletter',
                 'consent_status'  => 'Granted',
-                'consent_source'  => 'homepage_splash_modal',
+                'consent_source'  => $consentSource,
                 'policy_version'  => 'PDPA-v1',
                 'evidence_note'   => $evidence,
                 'recorded_by'     => $actorId,

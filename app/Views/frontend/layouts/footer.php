@@ -15,6 +15,7 @@
         <h4>Newsletter</h4>
         <form id="footerNewsletterForm" method="post" action="<?= site_url('newsletter/subscribe') ?>">
           <?= csrf_field() ?>
+          <input type="hidden" name="consent_source" value="footer_newsletter">
           <input type="email" name="email" placeholder="Email" required class="f" style="background:transparent;color:#fff;border-color:#555;margin-bottom:8px;">
           <label style="display:flex;gap:6px;align-items:flex-start;font-size:11px;color:#ccc;margin-bottom:10px;cursor:pointer;line-height:1.4;">
             <input type="checkbox" name="consent" value="1" required style="width:auto;margin-top:2px;">

@@ -195,7 +195,14 @@ class MediaStorageService
                 ->where(['status' => 'published'])
                 ->groupStart()->where('cover_media_id', $mediaId)->orWhere('og_media_id', $mediaId)->groupEnd()
                 ->countAllResults() > 0;
-            if (! $pubPortrait && ! $pubGallery && ! $pubArtwork && ! $pubArtworkImg && ! $pubExhibition && ! $pubSpace && ! $pubSpaceGallery && ! $pubJournal) {
+            $pubJournalImg = $this->db->table('journal_images ji')
+                ->join('journal_articles ja', 'ja.id = ji.article_id')
+                ->where(['ji.media_id' => $mediaId, 'ji.is_published' => 1, 'ja.status' => 'published'])
+                ->countAllResults() > 0;
+            $pubContent = $this->db->table('website_content_sections')
+                ->where(['hero_media_id' => $mediaId, 'status' => 'published'])
+                ->countAllResults() > 0;
+            if (! $pubPortrait && ! $pubGallery && ! $pubArtwork && ! $pubArtworkImg && ! $pubExhibition && ! $pubSpace && ! $pubSpaceGallery && ! $pubJournal && ! $pubJournalImg && ! $pubContent) {
                 return null;
             }
         }

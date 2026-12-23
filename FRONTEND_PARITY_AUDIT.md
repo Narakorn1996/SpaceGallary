@@ -91,3 +91,15 @@
 ---
 
 > **Status Summary:** Batches F1, F2, F3, and F4 are complete, and `public/assets/js/main.js` dead prototype services have been removed. Only deferred items (`wine/index.php`, `wine/detail.php`, `demo/settings.php`, `#am` account modal stub in `layouts/cart.php`, and `shop/index.php` modal `Enquire`-only action) remain unchanged until explicitly authorized.
+
+---
+
+## Live Status Refresh (`2026-12-23`)
+
+- Branch `ci4-production` and `origin/ci4-production` are synchronized at HEAD `ba46451`.
+- DEV and TEST migrations are applied `10/10`.
+- Smoke suite: PASS.
+- Permanent newsletter regression: `15/15 PASS`.
+- Latest media visibility fix is commit `caae3f6`; it adds published journal-image and CMS-section checks to private media serving.
+- P06B remains open at `13 PASS / 1 FAIL`.
+- Browser E2E, Owner UAT, hosting verification and production release remain pending.

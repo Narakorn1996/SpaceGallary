@@ -19,7 +19,7 @@ Before performing any analysis, file edit, or command execution, every AI agent 
 
 ---
 
-## 2. Current Verified Project Status (2026-12-20)
+## 2. Current Verified Project Status (2026-12-23)
 
 - **Back Office Parity (`BACKEND_PARITY_AUDIT.md`)**: **`14/14` modules `[x] Done`** — Batches A #1–#5 (Dashboard, Settings, Spaces, Content M13, Artworks), B #6–#8 (Exhibitions `space_id` migration, Artists `artist_awards` migration, Journal parity columns migration), and C #9–#11 (Server-side Data Portability + Phase 05C P1 Customer Master 7-table & Orders/Payments 6-table migrations).
 - **E2E Backend-to-Frontend Integration (`E2E_INTEGRATION_AUDIT.md`)**: **`14/14` items `[x] Wired & Verified`** — Global `$siteSettings`, fail-closed Wine Mode gate, server-rendered payment methods, Shop, Events/Exhibitions, Journal (with SEO/OG meta), Home, Newsletter Popup, Sansai, Contact (`POST /contact/submit` → `enquiries`), and Artist Profile extras (`current_exhibitions`, `awards`).
@@ -34,11 +34,16 @@ Before performing any analysis, file edit, or command execution, every AI agent 
 - **Upload Storage**: Zero upload directories under `public/`. All uploads go privately to `writable/uploads/media/YYYY/MM/` and are served via `GET /media/{media_uid}` (`app/Controllers/Media.php`). Placeholders tracked: `writable/uploads/.gitkeep`, `writable/uploads/media/.gitkeep`, `writable/uploads/media/index.html` (actual uploaded media ignored by `.gitignore`).
 - **Deferred / Unchanged Items**: `wine/index.php` & `wine/detail.php` (HTTP `404`-gated while `wineEnabled = false`), `demo/settings.php` (admin-gated, uses `THE_SPACE_SETTINGS_SERVICE`), `#am` account modal placeholder toast in `layouts/cart.php`, `shop/index.php` modal (`Enquire` button only; no `Add to cart`), and live payment gateway integration (fail-closed).
 - **Database Migrations**: **10 forward-only migrations** (`000001`–`000010`, `batch=8`) applied on both `space_gallery_test` and `space_gallery_dev` (MariaDB `11.4.14` on `127.0.0.1:3307`; target compatibility MariaDB `10.6.28+`).
-- **Active Branch**: `ci4-production`
+- **Git Status**: Active branch `ci4-production`; HEAD `ba46451` (`ba46451375b95dbb75f709fb5545b244e575bbf2`).
+- **Git Remote Parity**: Verified `origin/ci4-production` matches local HEAD at `ba46451375b95dbb75f709fb5545b244e575bbf2`; ahead/behind `0/0`.
+- **Immediate Follow-up**: Add permanent `tests/media_visibility_regression.php` for published/draft/unpublished media visibility. No source fix or commit is to be assumed until the regression evidence identifies one.
 - **Verification**:
   - `node --check public/assets/js/main.js`: `PASS` (`exit code: 0`)
   - `php -l` on modified PHP controllers/views/services: `PASS`
   - `php tests/smoke.php`: `PASS` (`public pages, assets, 404, CSRF, login, 14 admin pages, logout`)
+  - `php tests/newsletter_regression.php`: `PASS` (`15/15`)
+  - `php tests/p06a1_acceptance.php`: `PASS` (`35/35`)
+  - `php tests/p06b_acceptance.php`: `FAIL=1 PASS=13` — `WP01_v4_privilege_matrix_match` remains open (`entries=104 schema_privs=0`)
   - 5-point Incognito E2E Smoke Test (`http://localhost:8080`): **`5/5 PASS`** (including live CSRF+DB persistence for `enquiries`, `newsletter_subscriptions`, and `consent_events`, zero log errors).
 
 ---

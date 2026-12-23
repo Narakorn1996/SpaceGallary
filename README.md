@@ -2,6 +2,19 @@
 
 **The Collected Space** is a cultural network and gallery web platform based in Chiang Mai, Thailand (*Art · Wine · Policy · Way of Life · Health*, Space No. 01: San Sai Art Space). Both the Public Storefront and Back Office run on **CodeIgniter 4.7.7**, **PHP 8.3**, and **MariaDB** as the sole source of truth.
 
+## Live Status (2026-12-23)
+
+- Branch `ci4-production`; HEAD and `origin/ci4-production`: `ba46451`
+- Local/remote parity: **ahead/behind `0/0`**
+- DEV and TEST migration history: `10/10`
+- Smoke: PASS
+- P05A/P05B database integrity: PASS
+- P06A: PASS
+- P06A1: `35/35 PASS`
+- Newsletter permanent regression: `15/15 PASS`
+- P06B: `13 PASS / 1 FAIL` (`WP01_v4_privilege_matrix_match`)
+- Hosting, staging, Browser E2E, backup/restore, production UAT and production release remain pending or blocked
+
 ---
 
 ## Architecture Summary

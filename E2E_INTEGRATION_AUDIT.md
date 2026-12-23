@@ -68,7 +68,11 @@
 ## Final UAT Sign-Off
 
 - **Date/Time:** `2026-12-20 20:11 +07:00`
+- **Live status refresh:** `2026-12-23`
 - **Status:** **`14/14` Backend-to-Frontend integrations `[x] Wired & Verified`**
+- **Git parity:** `ci4-production` HEAD `ba46451` matches `origin/ci4-production`; ahead/behind `0/0`
+- **Permanent newsletter regression:** `15/15 PASS`
+- **P06B refresh:** `13 PASS / 1 FAIL`; privilege matrix failure remains open
 - **5-Point Incognito E2E Smoke Test (`http://localhost:8080`):** **`5/5 PASS`**
   1. Wine Mode Gate (`/` hides Wine links; `/wine` & `/wine-detail` return `404`): **PASS**
   2. Live Publishing Toggle (`is_published` 1 → 0 → 1 reflected immediately on `/shop`): **PASS**

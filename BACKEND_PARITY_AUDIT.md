@@ -360,6 +360,6 @@ Ordered from simplest/foundational modules to highest complexity (keeping P1 def
 - **Status:** **`14/14` Back Office modules `[x] Done`**
 - **Automated Verification:**
   - `tests/p06a1_acceptance.php`: `PASS=35 FAIL=0`
-  - `tests/p06b_acceptance.php`: `PASS=14 FAIL=0`
+  - `tests/p06b_acceptance.php`: **`PASS=13 FAIL=1`** at `2026-12-23`; the failing check is `WP01_v4_privilege_matrix_match` (`entries=104 schema_privs=0`)
   - `tests/smoke.php`: `PASS` (including HTTP `404` checks on `/wine` and `/wine-detail`)
   - **5-Point Incognito E2E Smoke Test (`http://localhost:8080`):** **`5/5 PASS`** (Wine Mode gate, live MariaDB publish toggle, CSRF+DB persistence for `enquiries`, `newsletter_subscriptions`, and `consent_events` with cleanup, Auth/RBAC redirects, assets & zero log errors).

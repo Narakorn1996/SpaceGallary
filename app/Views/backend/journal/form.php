@@ -177,7 +177,8 @@
             <div id="j-cover-empty" style="padding:18px;border:1px dashed #cfc5b3;border-radius:4px;background:#FAF8F3;color:#6b625b;font-size:13px;max-width:340px;<?= $coverSrc !== '' ? 'display:none;' : '' ?>">No cover image selected</div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;">
               <?php if ($isEdit): ?>
-                <input type="file" id="j-cover-file" name="media_file" form="j-cover-upload-form" accept="image/jpeg,image/png,image/webp" style="max-width:100%;">
+                <input type="file" id="j-cover-file" name="media_file" form="j-cover-upload-form" accept="image/jpeg,image/png,image/webp" data-max-bytes="52428800" style="max-width:100%;">
+              <div style="font-size:11.5px;color:#6b625b;margin-top:4px;">รองรับ JPG, PNG และ WebP ขนาดไม่เกิน 50 MB ต่อไฟล์</div>
                 <button type="submit" form="j-cover-upload-form" class="jf-btn-sm">Upload Cover</button>
                 <button type="button" id="j-remove-cover-btn" class="jf-btn-sm" style="color:#8E2B26;">Remove Uploaded Cover</button>
               <?php else: ?>
@@ -202,7 +203,8 @@
           <h4 style="margin:0;">Additional Article Images</h4>
           <?php if ($isEdit): ?>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-              <input type="file" id="j-extra-files" name="extra_files[]" form="j-extra-upload-form" accept="image/jpeg,image/png,image/webp" multiple style="max-width:100%;">
+              <input type="file" id="j-extra-files" name="extra_files[]" form="j-extra-upload-form" accept="image/jpeg,image/png,image/webp" data-max-bytes="52428800" multiple style="max-width:100%;">
+              <div style="font-size:11.5px;color:#6b625b;margin-top:4px;">รองรับ JPG, PNG และ WebP ขนาดไม่เกิน 50 MB ต่อไฟล์</div>
               <button type="submit" form="j-extra-upload-form" class="jf-btn-sm">Upload Selected</button>
             </div>
           <?php endif; ?>
@@ -337,7 +339,8 @@
       </form>
       <form id="j-extra-replace-form" method="post" action="" enctype="multipart/form-data" style="display:none;">
         <?= csrf_field() ?>
-        <input type="file" id="j-extra-replace-input" name="replace_file" accept="image/jpeg,image/png,image/webp">
+        <input type="file" id="j-extra-replace-input" name="replace_file" accept="image/jpeg,image/png,image/webp" data-max-bytes="52428800">
+        <div style="font-size:11.5px;color:#6b625b;margin-top:4px;">รองรับ JPG, PNG และ WebP ขนาดไม่เกิน 50 MB ต่อไฟล์</div>
       </form>
       <?php foreach ($images as $img): $imgId = (int) $img['id']; ?>
         <form id="j-img-upd-<?= $imgId ?>" method="post" action="<?= site_url('backend/journal/' . $aid . '/images/' . $imgId . '/update') ?>" style="display:none;"><?= csrf_field() ?></form>

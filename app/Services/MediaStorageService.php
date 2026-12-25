@@ -7,12 +7,15 @@ use CodeIgniter\HTTP\Files\UploadedFile;
 
 /**
  * Shared Private Media Storage Service (SG-CI4-P06A).
- * Enforces finfo MIME sniffing (JPEG/PNG/WebP), <= 5 MB, SHA-256,
- * private writable/uploads/media/ storage, and reference-safe deletion.
+ * Enforces finfo MIME sniffing (JPEG/PNG/WebP), per-file limits (80 MiB Artwork,
+ * 50 MiB default), SHA-256, private writable/uploads/media/ storage, and
+ * reference-safe deletion.
  */
 class MediaStorageService
 {
-    public const MAX_BYTES = 5242880; // 5 MB
+    public const ARTWORK_MAX_BYTES       = 83886080; // 80 MiB per file (Artwork only)
+    public const DEFAULT_IMAGE_MAX_BYTES = 52428800; // 50 MiB per file (all other modules)
+    public const MAX_BYTES               = self::DEFAULT_IMAGE_MAX_BYTES;
 
     private const ALLOWED_MIMES = [
         'image/jpeg' => 'jpg',
@@ -35,14 +38,30 @@ class MediaStorageService
      *
      * @return array<string, mixed>
      */
-    public function storeUploadedFile(UploadedFile $file, int $actorId, string $visibility = 'private'): array
+    public function storeUploadedFile(UploadedFile $file, int $actorId, string $visibility = 'private', ?int $maxBytes = null): array
     {
+        $effectiveMax = ($maxBytes !== null && $maxBytes > 0) ? $maxBytes : self::DEFAULT_IMAGE_MAX_BYTES;
+        $limitMb      = (int) round($effectiveMax / (1024 * 1024));
+        $oversizeMsg  = "ไฟล์ภาพต้องมีขนาดไม่เกิน {$limitMb} MB";
+
+        $uploadErr = $file->getError();
+        if ($uploadErr !== UPLOAD_ERR_OK) {
+            throw new \InvalidArgumentException(match ($uploadErr) {
+                UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => $oversizeMsg . ' (ถูกจำกัดโดยค่า PHP/เซิร์ฟเวอร์)',
+                UPLOAD_ERR_PARTIAL                        => 'อัปโหลดไฟล์ไม่สมบูรณ์ กรุณาลองใหม่อีกครั้ง',
+                UPLOAD_ERR_NO_FILE                        => 'กรุณาเลือกไฟล์ภาพก่อนอัปโหลด',
+                default                                   => 'เกิดข้อผิดพลาดในการอัปโหลดไฟล์ (code: ' . $uploadErr . ')',
+            });
+        }
         if (! $file->isValid() || $file->hasMoved()) {
             throw new \InvalidArgumentException('Invalid or already-moved upload.');
         }
         $size = (int) $file->getSize();
-        if ($size <= 0 || $size > self::MAX_BYTES) {
-            throw new \InvalidArgumentException('File size must be between 1 byte and 5 MB.');
+        if ($size <= 0) {
+            throw new \InvalidArgumentException('ไฟล์ภาพต้องมีขนาดมากกว่า 0 ไบต์');
+        }
+        if ($size > $effectiveMax) {
+            throw new \InvalidArgumentException($oversizeMsg);
         }
 
         $tmpPath = $file->getTempName();

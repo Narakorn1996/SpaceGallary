@@ -361,7 +361,7 @@ class ArtworkService extends AbstractEntityService
         $mediaSvc = new MediaStorageService($this->db);
         $storedPath = null;
         try {
-            $asset = $mediaSvc->storeUploadedFile($file, $actorId, 'private');
+            $asset = $mediaSvc->storeUploadedFile($file, $actorId, 'private', MediaStorageService::ARTWORK_MAX_BYTES);
             $storedPath = WRITEPATH . 'uploads/' . $asset['storage_key'];
 
             if ($role === 'main') {

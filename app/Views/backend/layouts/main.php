@@ -9,5 +9,6 @@
 <?php if (empty($staticExport)): ?>
 <?= $this->include('backend/auth/logout') ?>
 <?php endif ?>
+<script src="<?= base_url('assets/admin/js/upload-guard.js') ?>?v=<?= @filemtime(FCPATH . 'assets/admin/js/upload-guard.js') ?: '1' ?>"></script>
 </body>
 </html>

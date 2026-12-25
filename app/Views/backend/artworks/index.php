@@ -168,8 +168,9 @@ $isTbc    = ! array_key_exists('is_price_tbc', $ed) || ! empty($ed['is_price_tbc
           <?= csrf_field() ?>
           <input type="hidden" name="expected_version_token" value="<?= esc((string) ($ed['version_token'] ?? ''), 'attr') ?>">
           <input type="hidden" name="role" value="main">
-          <input type="file" id="art-main-file" name="media_file" accept="image/jpeg,image/png,image/webp" required>
+          <input type="file" id="art-main-file" name="media_file" accept="image/jpeg,image/png,image/webp" data-max-bytes="83886080" required>
           <button type="submit" class="btn">Upload Main</button>
+          <div style="width:100%;font-size:11.5px;color:#6b625b;margin-top:4px;">รองรับ JPG, PNG และ WebP ขนาดไม่เกิน 80 MB ต่อไฟล์</div>
         </form>
         <button type="button" class="aw-btn-secondary" onclick="openGalleryPicker('main')">Select from Artist Gallery</button>
         <?php if ($mainUid !== ''): ?>
@@ -182,8 +183,9 @@ $isTbc    = ! array_key_exists('is_price_tbc', $ed) || ! empty($ed['is_price_tbc
         <form method="post" action="<?= site_url('backend/artworks/' . (int) $ed['id'] . '/media') ?>" enctype="multipart/form-data" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <?= csrf_field() ?>
           <input type="hidden" name="role" value="additional">
-          <input type="file" id="art-extra-files" name="extra_files[]" accept="image/jpeg,image/png,image/webp" multiple required>
+          <input type="file" id="art-extra-files" name="extra_files[]" accept="image/jpeg,image/png,image/webp" data-max-bytes="83886080" multiple required>
           <button type="submit" class="aw-btn-secondary">Upload Additional Images</button>
+          <div style="width:100%;font-size:11.5px;color:#6b625b;margin-top:4px;">รองรับ JPG, PNG และ WebP ขนาดไม่เกิน 80 MB ต่อไฟล์</div>
         </form>
         <button type="button" class="aw-btn-secondary" onclick="openGalleryPicker('additional')">Select from Artist Gallery</button>
       </div>

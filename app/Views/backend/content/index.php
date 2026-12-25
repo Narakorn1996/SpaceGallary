@@ -131,7 +131,8 @@ if ($curPage !== '' && ! array_key_exists($curPage, $pages)) {
         <form method="post" action="<?= site_url('backend/content/' . (int) $ed['id'] . '/media') ?>" enctype="multipart/form-data" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
           <?= csrf_field() ?>
           <input type="hidden" name="expected_version_token" value="<?= esc((string) ($ed['version_token'] ?? ''), 'attr') ?>">
-          <input type="file" id="cms-hero-file" name="media_file" accept="image/jpeg,image/png,image/webp" required>
+          <input type="file" id="cms-hero-file" name="media_file" accept="image/jpeg,image/png,image/webp" data-max-bytes="52428800" required>
+          <div style="font-size:11.5px;color:#6b625b;margin-top:4px;">รองรับ JPG, PNG และ WebP ขนาดไม่เกิน 50 MB ต่อไฟล์</div>
           <button type="submit" class="btn">Upload Image</button>
         </form>
         <?php if ($heroUid !== ''): ?>

@@ -175,7 +175,8 @@ $isCurExh   = count($curExhList) > 0;
               <?= csrf_field() ?>
               <input type="hidden" name="expected_version_token" value="<?= esc($vToken, 'attr') ?>">
               <input type="hidden" name="role" value="portrait">
-              <input type="file" id="portrait-file-input" name="media_file" accept="image/jpeg,image/png,image/webp" required>
+              <input type="file" id="portrait-file-input" name="media_file" accept="image/jpeg,image/png,image/webp" data-max-bytes="52428800" required>
+              <div style="font-size:11.5px;color:#6b625b;margin-top:4px;">รองรับ JPG, PNG และ WebP ขนาดไม่เกิน 50 MB ต่อไฟล์</div>
               <button type="submit" class="btn">Upload Portrait</button>
             </form>
           </div>
@@ -187,7 +188,7 @@ $isCurExh   = count($curExhList) > 0;
             <?= csrf_field() ?>
             <input type="hidden" name="role" value="gallery">
             <div class="grid-3">
-              <div class="field"><label>Image File *</label><input type="file" id="gallery-file-input" name="media_file" accept="image/jpeg,image/png,image/webp" required></div>
+              <div class="field"><label>Image File *</label><input type="file" id="gallery-file-input" name="media_file" accept="image/jpeg,image/png,image/webp" data-max-bytes="52428800" required><div style="font-size:11.5px;color:#6b625b;margin-top:4px;">รองรับ JPG, PNG และ WebP ขนาดไม่เกิน 50 MB ต่อไฟล์</div></div>
               <div class="field"><label>Caption (EN)</label><input type="text" name="caption_en"></div>
               <div class="field"><label>Caption (TH)</label><input type="text" name="caption_th"></div>
               <div class="field"><label>Alt Text</label><input type="text" name="alt_text"></div>

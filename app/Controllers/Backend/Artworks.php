@@ -17,6 +17,8 @@ class Artworks extends BaseController
         'Landscape',
         'Abstract',
         'Other',
+        'Lives in Imagination',
+        'Mystical Creatures'
     ];
 
     public function index(): string
@@ -48,13 +50,13 @@ class Artworks extends BaseController
 
         try {
             $payload = (array) $this->request->getPost();
-            if (! array_key_exists('is_price_tbc', $payload)) {
+            if (!array_key_exists('is_price_tbc', $payload)) {
                 $payload['is_price_tbc'] = 0;
             }
-            if (! array_key_exists('show_in_shop', $payload)) {
+            if (!array_key_exists('show_in_shop', $payload)) {
                 $payload['show_in_shop'] = 0;
             }
-            if (! empty($payload['clear_video'])) {
+            if (!empty($payload['clear_video'])) {
                 $payload['video_url'] = '';
                 $payload['video_title'] = '';
             }
@@ -91,13 +93,13 @@ class Artworks extends BaseController
         try {
             if ($role === 'additional') {
                 $files = $this->request->getFileMultiple('extra_files');
-                if (! is_array($files) || $files === []) {
+                if (!is_array($files) || $files === []) {
                     $single = $this->request->getFile('media_file');
                     $files = $single ? [$single] : [];
                 }
                 $count = 0;
                 foreach ($files as $f) {
-                    if ($f && $f->isValid() && ! $f->hasMoved()) {
+                    if ($f && $f->isValid() && !$f->hasMoved()) {
                         $svc->attachUploadedMedia($id, $f, 'additional', $actorId, null);
                         $count++;
                     }
@@ -109,7 +111,7 @@ class Artworks extends BaseController
             }
 
             $file = $this->request->getFile('media_file');
-            if (! $file || ! $file->isValid()) {
+            if (!$file || !$file->isValid()) {
                 return redirect()->back()->with('error', 'กรุณาเลือกไฟล์ภาพที่ถูกต้อง');
             }
             $svc->attachUploadedMedia($id, $file, 'main', $actorId, $token !== '' ? $token : null);

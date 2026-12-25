@@ -4,7 +4,7 @@ $ed       = $editArtwork ?? [];
 $isEdit   = !empty($ed['id']);
 $mainUid  = (string) ($ed['main_media_uid'] ?? '');
 $extra    = is_array($ed['images'] ?? null) ? $ed['images'] : [];
-$themes   = $seriesThemes ?? ['Lotus & Water', 'Lives in Imagination', 'Mystical Creatures', 'Birds & Forest', 'Nightfall', 'Other'];
+$themes   = $seriesThemes ?? ['Lotus & Water', 'Birds & Forest', 'Nightfall', 'Other', 'Lives in Imagination', 'Mystical Creatures'];
 $curTheme = (string) ($ed['series_theme'] ?? '');
 if ($curTheme !== '' && !in_array($curTheme, $themes, true)) {
   $themes[] = $curTheme;

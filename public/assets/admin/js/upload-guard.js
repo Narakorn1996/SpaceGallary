@@ -46,6 +46,16 @@
     return true;
   }
 
+  function getLastMessage(input) {
+    var warn = getFeedbackEl(input);
+    return warn ? String(warn.textContent || '').trim() : '';
+  }
+
+  window.SG_UPLOAD_GUARD = {
+    validateInput: validateInput,
+    getLastMessage: getLastMessage
+  };
+
   function init() {
     var inputs = document.querySelectorAll('input[type="file"][data-max-bytes]');
     var boundForms = new WeakSet();

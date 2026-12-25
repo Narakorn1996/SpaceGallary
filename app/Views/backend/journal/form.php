@@ -178,7 +178,7 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;">
               <?php if ($isEdit): ?>
                 <input type="file" id="j-cover-file" name="media_file" form="j-cover-upload-form" accept="image/jpeg,image/png,image/webp" data-max-bytes="52428800" style="max-width:100%;">
-              <div style="font-size:11.5px;color:#6b625b;margin-top:4px;">รองรับ JPG, PNG และ WebP ขนาดไม่เกิน 50 MB ต่อไฟล์</div>
+              <div style="width:100%;flex-basis:100%;font-size:11.5px;color:#6b625b;margin-top:4px;">รองรับ JPG, PNG และ WebP ขนาดไม่เกิน 50 MB ต่อไฟล์</div>
                 <button type="submit" form="j-cover-upload-form" class="jf-btn-sm">Upload Cover</button>
                 <button type="button" id="j-remove-cover-btn" class="jf-btn-sm" style="color:#8E2B26;">Remove Uploaded Cover</button>
               <?php else: ?>
@@ -204,7 +204,7 @@
           <?php if ($isEdit): ?>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <input type="file" id="j-extra-files" name="extra_files[]" form="j-extra-upload-form" accept="image/jpeg,image/png,image/webp" data-max-bytes="52428800" multiple style="max-width:100%;">
-              <div style="font-size:11.5px;color:#6b625b;margin-top:4px;">รองรับ JPG, PNG และ WebP ขนาดไม่เกิน 50 MB ต่อไฟล์</div>
+              <div style="width:100%;flex-basis:100%;font-size:11.5px;color:#6b625b;margin-top:4px;">รองรับ JPG, PNG และ WebP ขนาดไม่เกิน 50 MB ต่อไฟล์</div>
               <button type="submit" form="j-extra-upload-form" class="jf-btn-sm">Upload Selected</button>
             </div>
           <?php endif; ?>
@@ -465,7 +465,18 @@
   });
   if (replaceInput && replaceForm) {
     replaceInput.addEventListener('change', function () {
-      if (replaceInput.files && replaceInput.files.length > 0) {
+      if (!replaceInput.files || replaceInput.files.length === 0) return;
+      if (window.SG_UPLOAD_GUARD && typeof window.SG_UPLOAD_GUARD.validateInput === 'function') {
+        if (!window.SG_UPLOAD_GUARD.validateInput(replaceInput)) {
+          var msg = window.SG_UPLOAD_GUARD.getLastMessage ? window.SG_UPLOAD_GUARD.getLastMessage(replaceInput) : '';
+          showFeedback(false, msg || 'ไฟล์ภาพต้องมีขนาดไม่เกิน 50 MB ต่อไฟล์');
+          replaceInput.value = '';
+          return;
+        }
+      }
+      if (typeof replaceForm.requestSubmit === 'function') {
+        replaceForm.requestSubmit();
+      } else {
         replaceForm.submit();
       }
     });

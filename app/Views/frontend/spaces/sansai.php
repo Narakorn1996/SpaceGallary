@@ -35,7 +35,19 @@
     <div class="g2" style="gap:40px;align-items:start;">
       <div>
         <div class="eyebrow">About the Space</div>
-        <h2><?= esc((string) ($heroSec['title_en'] ?? ($sp['theme'] ?: ($sp['name_en'] ?? 'Sansai Art Space')))) ?></h2>
+        <?php
+          $aboutHeading = trim((string) ($heroSec['title_en'] ?? ''));
+          if ($aboutHeading === '') {
+              $aboutHeading = trim((string) ($sp['theme'] ?? ''));
+          }
+          if ($aboutHeading === '') {
+              $aboutHeading = trim((string) ($sp['name_en'] ?? ''));
+          }
+          if ($aboutHeading === '') {
+              $aboutHeading = 'Sansai Art Space';
+          }
+        ?>
+        <h2><?= esc($aboutHeading) ?></h2>
         <?php if (! empty($sp['full_desc_en'])): ?><p style="font-size:16px;line-height:1.75;color:#3a332d;"><?= nl2br(esc((string) $sp['full_desc_en'])) ?></p><?php endif; ?>
         <?php if (! empty($sp['full_desc_th'])): ?><p style="font-size:15px;line-height:1.75;color:#4A2E22;"><?= nl2br(esc((string) $sp['full_desc_th'])) ?></p><?php endif; ?>
       </div>
